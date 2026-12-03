@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PANDU TKA — ERHA.id | Pemetaan &amp; Latihan Adaptif Kesiapan TKA</title>
+  <meta name="description" content="Platform pemetaan, kurasi soal, dan latihan adaptif kesiapan TKA untuk satuan pendidikan oleh ERHA.id (Pimpinan: USNAN ROFIK)." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#1B365D',
+              teal: '#0F766E',
+              blue: '#2563EB',
+              amber: '#D97706',
+              slate: '#0F172A'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* WYSIWYG Edit Mode Styling */
+    body.wysiwyg-active [data-editable] {
+      outline: 1.5px dashed rgba(15, 118, 110, 0.55);
+      outline-offset: 3px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      cursor: text;
+    }
+    body.wysiwyg-active [data-editable]:hover {
+      outline-color: #0F766E;
+      background-color: rgba(15, 118, 110, 0.05);
+    }
+    body.wysiwyg-active [data-editable]:focus {
+      outline: 2px solid #2563EB;
+      background-color: rgba(37, 99, 235, 0.06);
+    }
+    .edit-only {
+      display: none !important;
+    }
+    body.wysiwyg-active .edit-only {
+      display: inline-flex !important;
+    }
+    body.wysiwyg-active .edit-only-block {
+      display: block !important;
+    }
+    .edit-only-block {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- WYSIWYG Admin Floating Toolbar (Visible only after PIN 0857 unlocked) -->
+  <div id="wysiwyg-toolbar" class="edit-only-block fixed top-0 inset-x-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-700 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs sm:text-sm font-bold tracking-wide text-emerald-300">MODE EDIT WYSIWYG AKTIF</span>
+        <span class="hidden md:inline text-xs text-slate-300">— Klik langsung pada teks mana saja di halaman untuk mengubah isi.</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-semibold transition">
+          Nomor WA &amp; Identitas
+        </button>
+        <button type="button" onclick="saveAllChanges()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold transition">
+          Simpan ke Browser
+        </button>
+        <button type="button" onclick="exportCleanHtml()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition" title="Unduh index.html terbaru untuk di-push ke GitHub Pages agar permanen bagi semua pengunjung">
+          Unduh HTML (GitHub Pages)
+        </button>
+        <button type="button" onclick="resetContent()" class="px-3 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 border border-rose-700/60 font-medium transition">
+          Reset
+        </button>
+        <button type="button" onclick="exitEditMode()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold transition">
+          Keluar Edit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-navy text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+          P
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span data-editable="brand_program" class="font-extrabold text-brand-navy text-base sm:text-lg tracking-tight">PANDU TKA</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-brand-teal border border-teal-200" data-editable="brand_org">ERHA.id</span>
+          </div>
+          <p class="text-[11px] text-slate-500 hidden sm:block" data-editable="brand_sub">Pimpinan: USNAN ROFIK • Pemetaan &amp; Latihan Adaptif TKA</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#keunggulan" class="hover:text-brand-navy transition">Keunggulan</a>
+        <a href="#alur" class="hover:text-brand-navy transition">Alur Program</a>
+        <a href="#skema" class="hover:text-brand-navy transition">Skema &amp; Biaya</a>
+        <a href="#testimoni" class="hover:text-brand-navy transition">Testimoni</a>
+        <a href="#pemesanan" class="hover:text-brand-navy transition">Pendaftaran</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="#pemesanan" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-navy hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span data-editable="nav_cta">Daftar Sekolah</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-slate-900 via-[#1B365D] to-slate-900 text-white pt-16 pb-20 sm:pt-20 sm:pb-24">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#99F6E4 1px, transparent 1px); background-size: 24px 24px;"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-teal-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+            <span data-editable="hero_badge">Program Kesiapan TKA Satuan Pendidikan • Penyelenggara ERHA.id</span>
+          </div>
+
+          <h1 data-editable="hero_title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15]">
+            Pemetaan Kesiapan TKA, Kurasi Soal, &amp; Latihan Adaptif dalam Satu Ekosistem Sekolah
+          </h1>
+
+          <p data-editable="hero_desc" class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+            Bantu sekolah menyiapkan peserta didik menghadapi Tes Kemampuan Akademik (TKA) secara terukur melalui siklus Diagnostik, Drill Adaptif, dan Post Test dengan isolasi data aman berbasis NPSN.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="#pemesanan" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-teal-950/30 transition">
+              <span data-editable="hero_btn_primary">Ajukan Uji Coba Gratis 1 Minggu</span>
+            </a>
+            <a href="#skema" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm sm:text-base transition">
+              <span data-editable="hero_btn_secondary">Lihat Skema &amp; Biaya</span>
+            </a>
+          </div>
+
+          <div class="pt-4 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15">
+            <div>
+              <div data-editable="stat_1_val" class="text-xl sm:text-2xl font-extrabold text-teal-300">NPSN</div>
+              <div data-editable="stat_1_lbl" class="text-xs text-slate-300">Isolasi Data Sekolah</div>
+            </div>
+            <div>
+              <div data-editable="stat_2_val" class="text-xl sm:text-2xl font-extrabold text-teal-300">3 Tahap</div>
+              <div data-editable="stat_2_lbl" class="text-xs text-slate-300">Diagnostik–Drill–Post</div>
+            </div>
+            <div>
+              <div data-editable="stat_3_val" class="text-xl sm:text-2xl font-extrabold text-teal-300">SD–SMA/K</div>
+              <div data-editable="stat_3_lbl" class="text-xs text-slate-300">Lintas Jenjang Pendidikan</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-white/15 pb-3.5">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-teal-300 font-bold" data-editable="card_tag">Ringkasan Penawaran</p>
+                <h2 class="text-lg font-bold text-white" data-editable="card_heading">PANDU TKA untuk Sekolah</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-200 text-xs font-semibold border border-teal-400/30" data-editable="card_pill">Siap Pakai</span>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-900/50 border border-white/10 flex items-start justify-between gap-3">
+                <div>
+                  <div class="font-bold text-white" data-editable="mini_tier1_name">Masa Uji Coba Sekolah Terdaftar</div>
+                  <div class="text-xs text-slate-300 mt-0.5" data-editable="mini_tier1_desc">Akses pengenalan sistem &amp; uji coba awal</div>
+                </div>
+                <span class="font-extrabold text-teal-300 whitespace-nowrap" data-editable="mini_tier1_price">Gratis 1 Minggu</span>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-900/50 border border-white/10 flex items-start justify-between gap-3">
+                <div>
+                  <div class="font-bold text-white" data-editable="mini_tier2_name">Pengajuan Tes Setelah Masa Promo</div>
+                  <div class="text-xs text-slate-300 mt-0.5" data-editable="mini_tier2_desc">Pelaksanaan tes/siklus terarah sesuai pengajuan</div>
+                </div>
+                <span class="font-extrabold text-amber-300 whitespace-nowrap" data-editable="mini_tier2_price">Rp 100.000 / Siklus</span>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-teal-500/15 border border-teal-400/40 flex items-start justify-between gap-3">
+                <div>
+                  <div class="font-bold text-white" data-editable="mini_tier3_name">Premium Sekolah (Berbasis NPSN)</div>
+                  <div class="text-xs text-teal-100 mt-0.5" data-editable="mini_tier3_desc">Input &amp; kurasi soal + latihan mandiri penuh</div>
+                </div>
+                <span class="font-extrabold text-white whitespace-nowrap" data-editable="mini_tier3_price">Rp 1.000.000 / Tahun</span>
+              </div>
+            </div>
+
+            <div class="pt-1 flex items-center justify-between text-xs text-slate-300">
+              <span data-editable="card_footer_org">Instansi: ERHA.id (Pimpinan: USNAN ROFIK)</span>
+              <a id="hero-wa-quick" href="https://wa.me/6281915058297" target="_blank" rel="noopener" class="text-teal-300 hover:text-teal-200 font-semibold underline underline-offset-4">
+                Chat WA &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Keunggulan Section -->
+  <section id="keunggulan" class="py-16 sm:py-20 bg-white border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-teal" data-editable="adv_eyebrow">Kelebihan &amp; Keuntungan Sekolah</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-brand-navy" data-editable="adv_title">
+          Dirancang untuk Kebutuhan Nyata Manajemen Sekolah, Guru, &amp; Siswa
+        </h2>
+        <p class="mt-3 text-slate-600 text-sm sm:text-base" data-editable="adv_subtitle">
+          Setiap fitur di PANDU TKA menghubungkan tata kelola soal, pelaksanaan latihan terjadwal, hingga pelaporan capaian siswa secara otomatis.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition">
+          <div class="w-10 h-10 rounded-xl bg-brand-navy text-white flex items-center justify-center font-bold mb-4">01</div>
+          <h3 class="font-bold text-lg text-brand-navy mb-2" data-editable="adv_1_t">Isolasi Data per Sekolah (NPSN)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="adv_1_d">
+            Setiap sekolah terdaftar memiliki ruang kerja terpisah berdasarkan NPSN sehingga bank soal, jadwal, token, dan hasil siswa terjaga privasinya.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition">
+          <div class="w-10 h-10 rounded-xl bg-brand-teal text-white flex items-center justify-center font-bold mb-4">02</div>
+          <h3 class="font-bold text-lg text-brand-navy mb-2" data-editable="adv_2_t">Subsistem Question Curator</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="adv_2_d">
+            Guru dan tim kurator dapat menyusun, menelaah kelayakan draf soal, dan mengelola bank soal sekolah secara terstruktur dan terstandar.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition">
+          <div class="w-10 h-10 rounded-xl bg-brand-blue text-white flex items-center justify-center font-bold mb-4">03</div>
+          <h3 class="font-bold text-lg text-brand-navy mb-2" data-editable="adv_3_t">Kontrol Jadwal &amp; Token Guru</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="adv_3_d">
+            Kepala sekolah menetapkan mata pelajaran dan jadwal ujian, sementara guru menerbitkan token akses sesi secara tertib dan terkendali.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition">
+          <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center font-bold mb-4">04</div>
+          <h3 class="font-bold text-lg text-brand-navy mb-2" data-editable="adv_4_t">Siklus Diagnostik – Drill – Post Test</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="adv_4_d">
+            Mengukur titik awal kompetensi siswa, melatih celah materi secara bertahap, dan memvalidasi peningkatan hasil di akhir siklus.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold mb-4">05</div>
+          <h3 class="font-bold text-lg text-brand-navy mb-2" data-editable="adv_5_t">Latihan Mandiri &amp; Sistem Rank</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="adv_5_d">
+            Meningkatkan motivasi belajar siswa lewat latihan mandiri berkelanjutan dan jenjang peringkat progresif dari Warrior hingga Mythic.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-teal-300 transition">
+          <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold mb-4">06</div>
+          <h3 class="font-bold text-lg text-brand-navy mb-2" data-editable="adv_6_t">Pelaporan Siklus Siap Evaluasi</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="adv_6_d">
+            Menyajikan grafik perkembangan antar-siklus yang memudahkan guru dan kepala sekolah mengambil keputusan tindak lanjut pembelajaran.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Alur Program Section -->
+  <section id="alur" class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-teal" data-editable="flow_eyebrow">Alur Implementasi</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-brand-navy" data-editable="flow_title">
+          4 Langkah Mudah Memulai PANDU TKA di Sekolah Anda
+        </h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative">
+          <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-brand-navy mb-3">Langkah 1</span>
+          <h3 class="font-bold text-base text-brand-navy mb-2" data-editable="step_1_t">Pendaftaran NPSN Sekolah</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="step_1_d">
+            Sekolah mendaftarkan identitas dan NPSN untuk mengaktifkan ruang kerja serta masa uji coba gratis selama 1 minggu.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative">
+          <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg bg-teal-50 text-brand-teal mb-3">Langkah 2</span>
+          <h3 class="font-bold text-base text-brand-navy mb-2" data-editable="step_2_t">Penyiapan Peran &amp; Jadwal</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="step_2_d">
+            Aktivasi akun Kepala Sekolah, Guru, Kurator, dan Siswa, dilanjutkan pengaturan jadwal serta token sesi latihan/tes.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative">
+          <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg bg-blue-50 text-brand-blue mb-3">Langkah 3</span>
+          <h3 class="font-bold text-base text-brand-navy mb-2" data-editable="step_3_t">Pelaksanaan Siklus Belajar</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="step_3_d">
+            Siswa mengerjakan diagnostik, latihan adaptif, dan post test; guru serta sekolah memantau grafik capaian siklus.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative">
+          <span class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 mb-3">Langkah 4</span>
+          <h3 class="font-bold text-base text-brand-navy mb-2" data-editable="step_4_t">Lanjut Siklus / Premium 1 Tahun</h3>
+          <p class="text-sm text-slate-600 leading-relaxed" data-editable="step_4_d">
+            Sekolah dapat mengajukan tes per siklus (Rp 100.000/siklus) atau mengaktifkan akses penuh tahunan (Rp 1.000.000/tahun).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skema & Harga Section -->
+  <section id="skema" class="py-16 sm:py-20 bg-white border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-brand-teal" data-editable="price_eyebrow">Skema Akses &amp; Penawaran</span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-brand-navy" data-editable="price_title">
+          Pilihan Skema Fleksibel Sesuai Tahap Kesiapan Sekolah
+        </h2>
+        <p class="mt-3 text-slate-600 text-sm sm:text-base" data-editable="price_subtitle">
+          Mulai dari uji coba gratis 1 minggu bagi sekolah terdaftar, dilanjutkan akses tes per siklus atau paket tahunan penuh berbasis NPSN.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-8 items-stretch">
+        <!-- Tier 1: Gratis 1 Minggu -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-7 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 text-slate-700" data-editable="t1_badge">Tahap Pengenalan</span>
+              <span class="text-xs font-semibold text-slate-500" data-editable="t1_duration">7 Hari / 1 Minggu</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-brand-navy" data-editable="t1_name">Uji Coba Sekolah Terdaftar</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="text-3xl font-extrabold text-brand-navy" data-editable="t1_price">Gratis</span>
+              <span class="text-sm text-slate-500" data-editable="t1_unit">/ 1 minggu masa uji coba</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600" data-editable="t1_desc">
+              Kesempatan bagi sekolah terdaftar untuk mencoba alur dashboard, penjadwalan, dan simulasi latihan sebelum berkomitmen.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t1_f1">Aktivasi ruang kerja sekolah terdaftar</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t1_f2">Simulasi alur Kepala Sekolah, Guru, &amp; Siswa</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t1_f3">Panduan onboarding awal dari tim ERHA.id</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-8">
+            <button type="button" onclick="selectPackage('Gratis 1 Minggu (Sekolah Terdaftar)')" class="w-full py-3 px-4 rounded-xl border-2 border-brand-navy text-brand-navy hover:bg-brand-navy hover:text-white font-bold text-sm transition">
+              <span data-editable="t1_cta">Daftar Uji Coba Gratis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 2: Rp 100.000 / Siklus -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-7 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800" data-editable="t2_badge">Setelah Masa Promo</span>
+              <span class="text-xs font-semibold text-slate-500" data-editable="t2_duration">Per Siklus Tes</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-brand-navy" data-editable="t2_name">Akses Tes per Siklus</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="text-3xl font-extrabold text-brand-navy" data-editable="t2_price">Rp 100.000</span>
+              <span class="text-sm text-slate-500" data-editable="t2_unit">/ siklus pengajuan tes</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600" data-editable="t2_desc">
+              Solusi hemat dan fleksibel bagi sekolah yang mengajukan pelaksanaan tes terukur setelah masa promo berakhir.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t2_f1">Akses pelaksanaan tes untuk 1 siklus penuh</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t2_f2">Penerbitan token &amp; kontrol jadwal ujian</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t2_f3">Rekap hasil tes siklus untuk evaluasi sekolah</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-8">
+            <button type="button" onclick="selectPackage('Akses Tes Rp 100.000 / Siklus')" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition">
+              <span data-editable="t2_cta">Ajukan Tes per Siklus</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 3: Premium Rp 1.000.000 / Tahun (Recommended) -->
+        <div class="rounded-2xl border-2 border-brand-teal bg-gradient-to-b from-teal-50/60 to-white p-7 shadow-xl relative flex flex-col justify-between">
+          <div class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-brand-teal text-white text-xs font-extrabold shadow">
+            <span data-editable="t3_ribbon">REKOMENDASI UTAMA</span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-brand-teal" data-editable="t3_badge">Akses Penuh NPSN</span>
+              <span class="text-xs font-semibold text-slate-500" data-editable="t3_duration">1 Tahun Penuh</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-brand-navy" data-editable="t3_name">Premium Sekolah (NPSN)</h3>
+            <div class="mt-4 flex items-baseline gap-1">
+              <span class="text-3xl font-extrabold text-brand-teal" data-editable="t3_price">Rp 1.000.000</span>
+              <span class="text-sm text-slate-600" data-editable="t3_unit">/ tahun / NPSN</span>
+            </div>
+            <p class="mt-3 text-sm text-slate-600" data-editable="t3_desc">
+              Paket lengkap 1 tahun untuk sekolah dengan NPSN terdaftar: bebas input &amp; kurasi soal mandiri serta latihan mandiri siswa sepanjang tahun.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm text-slate-800">
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t3_f1">Akses penuh 1 tahun ajaran berbasis NPSN sekolah</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t3_f2">Input &amp; kurasi soal via subsistem Question Curator</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t3_f3">Latihan mandiri adaptif (Drill) &amp; sistem Rank siswa</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-teal-600 font-bold">&#10003;</span>
+                <span data-editable="t3_f4">Pelaporan siklus lengkap &amp; pendampingan prioritas</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-8">
+            <button type="button" onclick="selectPackage('Premium Sekolah Rp 1.000.000 / Tahun (NPSN)')" class="w-full py-3.5 px-4 rounded-xl bg-brand-teal hover:bg-teal-800 text-white font-bold text-sm shadow-md transition">
+              <span data-editable="t3_cta">Pilih Paket Premium Sekolah</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimoni Section -->
+  <section id="testimoni" class="py-16 sm:py-20 bg-slate-50 border-b border-slate-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-brand-teal" data-editable="testi_eyebrow">Testimoni &amp; Pengalaman Lapangan</span>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-brand-navy" data-editable="testi_title">
+            Apa Kata Pendidik &amp; Sekolah Pengguna PANDU TKA?
+          </h2>
+        </div>
+        <button type="button" onclick="addTestimonialCard()" class="edit-only items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">
+          + Tambah Kartu Testimoni
+        </button>
+      </div>
+
+      <div id="testimonials-grid" class="grid md:grid-cols-3 gap-6">
+        <!-- Testimoni 1 -->
+        <div class="testimonial-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative">
+          <button type="button" onclick="removeTestimonialCard(this)" class="edit-only absolute top-3 right-3 px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold hover:bg-rose-200">
+            Hapus
+          </button>
+          <div>
+            <div class="flex items-center gap-1 text-amber-500 text-sm mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p data-editable="testi_1_quote" class="text-sm text-slate-700 leading-relaxed italic">
+              "Alur dari penjadwalan kepala sekolah ke token guru sangat tertib. Siswa juga lebih antusias mengerjakan latihan karena ada progres peringkat dan umpan balik per siklus."
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-brand-navy text-white flex items-center justify-center font-bold text-xs">KS</div>
+            <div>
+              <div data-editable="testi_1_name" class="text-sm font-bold text-brand-navy">Perwakilan Kepala Sekolah</div>
+              <div data-editable="testi_1_role" class="text-xs text-slate-500">Sekolah Uji Coba • Kabupaten Pacitan</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimoni 2 -->
+        <div class="testimonial-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative">
+          <button type="button" onclick="removeTestimonialCard(this)" class="edit-only absolute top-3 right-3 px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold hover:bg-rose-200">
+            Hapus
+          </button>
+          <div>
+            <div class="flex items-center gap-1 text-amber-500 text-sm mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p data-editable="testi_2_quote" class="text-sm text-slate-700 leading-relaxed italic">
+              "Subsistem Question Curator membantu kami merapikan draf soal sebelum masuk bank soal latihan. Rekap diagnostik sampai post test menghemat waktu analisis guru."
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-brand-teal text-white flex items-center justify-center font-bold text-xs">GR</div>
+            <div>
+              <div data-editable="testi_2_name" class="text-sm font-bold text-brand-navy">Tim Kurator &amp; Guru Mapel</div>
+              <div data-editable="testi_2_role" class="text-xs text-slate-500">Satuan Pendidikan Mitra • Jawa Timur</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimoni 3 -->
+        <div class="testimonial-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative">
+          <button type="button" onclick="removeTestimonialCard(this)" class="edit-only absolute top-3 right-3 px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold hover:bg-rose-200">
+            Hapus
+          </button>
+          <div>
+            <div class="flex items-center gap-1 text-amber-500 text-sm mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p data-editable="testi_3_quote" class="text-sm text-slate-700 leading-relaxed italic">
+              "Ringan diakses dari perangkat siswa maupun laptop sekolah, dan data tiap sekolah terpisah rapi berdasarkan NPSN sehingga aman untuk digunakan berkelanjutan."
+            </p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-brand-blue text-white flex items-center justify-center font-bold text-xs">OP</div>
+            <div>
+              <div data-editable="testi_3_name" class="text-sm font-bold text-brand-navy">Koordinator Teknis Sekolah</div>
+              <div data-editable="testi_3_role" class="text-xs text-slate-500">Sekolah Peserta Uji Coba</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Form Pemesanan Sederhana Section -->
+  <section id="pemesanan" class="py-16 sm:py-20 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-2xl grid lg:grid-cols-12">
+        <!-- Left Info -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-brand-navy to-slate-900 text-white p-8 sm:p-10 flex flex-col justify-between">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-teal-500/20 text-teal-300 text-xs font-bold mb-4" data-editable="form_badge">
+              Formulir Pendaftaran &amp; Pemesanan
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight" data-editable="form_title">
+              Aktifkan PANDU TKA untuk Sekolah Anda
+            </h2>
+            <p class="mt-3 text-sm text-slate-300 leading-relaxed" data-editable="form_desc">
+              Isi formulir singkat di samping. Data pesanan akan langsung terformat otomatis dan terhubung ke WhatsApp resmi ERHA.id untuk proses aktivasi cepat.
+            </p>
+
+            <div class="mt-8 space-y-4 text-sm">
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-xs text-slate-400">Instansi Penyelenggara</div>
+                <div class="font-bold text-white mt-0.5" data-editable="contact_org">ERHA.id</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+                <div class="text-xs text-slate-400">Pimpinan / Penanggung Jawab</div>
+                <div class="font-bold text-white mt-0.5" data-editable="contact_leader">USNAN ROFIK</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-teal-500/15 border border-teal-400/30">
+                <div class="text-xs text-teal-200">WhatsApp Resmi Koordinasi</div>
+                <div id="display-wa-number" class="font-extrabold text-lg text-white mt-0.5">081915058297</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-white/10 text-xs text-slate-400" data-editable="form_footer_note">
+            Mendukung jenjang SD/MI, SMP/MTs, dan SMA/MA/SMK dengan isolasi data NPSN.
+          </div>
+        </div>
+
+        <!-- Right Form -->
+        <div class="lg:col-span-7 bg-white p-8 sm:p-10">
+          <form id="order-form" onsubmit="submitOrderToWhatsApp(event)" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" for="f-school">Nama Sekolah *</label>
+                <input id="f-school" type="text" required placeholder="Contoh: SMK Negeri 1 Pacitan" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-brand-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" for="f-npsn">NPSN Sekolah *</label>
+                <input id="f-npsn" type="text" required placeholder="8 digit NPSN" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-brand-teal" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" for="f-pic">Nama &amp; Jabatan Pemesan *</label>
+                <input id="f-pic" type="text" required placeholder="Nama Kepala Sekolah / Wakakur / Guru" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-brand-teal" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" for="f-phone">No. WhatsApp Sekolah / PIC *</label>
+                <input id="f-phone" type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-brand-teal" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" for="f-package">Pilih Skema Layanan *</label>
+              <select id="f-package" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-brand-teal">
+                <option value="Gratis 1 Minggu (Sekolah Terdaftar)">Gratis 1 Minggu — Masa Uji Coba Sekolah Terdaftar (Rp 0)</option>
+                <option value="Akses Tes Rp 100.000 / Siklus">Akses Tes — Rp 100.000 / Siklus (Setelah Masa Promo)</option>
+                <option value="Premium Sekolah Rp 1.000.000 / Tahun (NPSN)" selected>Premium Sekolah — Rp 1.000.000 / Tahun (NPSN: Input &amp; Kurasi Soal + Latihan Mandiri)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5" for="f-notes">Catatan / Rencana Pelaksanaan (Opsional)</label>
+              <textarea id="f-notes" rows="3" placeholder="Contoh: Rencana mulai siklus minggu depan untuk kelas XII / kebutuhan pendampingan kurasi soal..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal focus:border-brand-teal"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+              <span>Kirim Pendaftaran ke WhatsApp ERHA.id</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer with Discreet Pin Icon Trigger -->
+  <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-xs sm:text-sm text-center sm:text-left">
+        <span class="font-bold text-white" data-editable="footer_org">ERHA.id</span> — Pimpinan: <span class="font-semibold text-slate-200" data-editable="footer_leader">USNAN ROFIK</span> &bull; Program <span class="text-teal-400 font-semibold">PANDU TKA</span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span class="text-xs text-slate-500" data-editable="footer_loc">Pacitan, Jawa Timur</span>
+        <!-- Discreet Map/Location Pin Icon Trigger (Protected by PIN 0857) -->
+        <button type="button" onclick="openPinModal()" aria-label="Akses Pengelola" title="Akses Pengelola" class="p-1.5 rounded-lg text-slate-700 hover:text-slate-400 transition focus:outline-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PIN Verification Modal -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-extrabold text-brand-navy text-base">Verifikasi PIN Editor</h3>
+        <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4">Masukkan PIN 4 digit untuk mengaktifkan mode edit langsung (WYSIWYG).</p>
+      <form onsubmit="verifyPin(event)" class="space-y-3">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" class="w-full text-center tracking-[0.5em] text-lg font-extrabold px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-teal" />
+        <p id="pin-error" class="hidden text-xs text-rose-600 font-semibold text-center">PIN tidak sesuai. Silakan coba lagi.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-navy hover:bg-slate-800 text-white font-bold text-sm transition">
+          Buka Mode Edit
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal (WhatsApp Number & Quick Config in WYSIWYG) -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-brand-navy text-base">Pengaturan WhatsApp &amp; Konfigurasi</h3>
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nomor WhatsApp Tujuan (Format 08... atau 62...)</label>
+          <input id="cfg-wa-input" type="text" value="081915058297" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal" />
+          <p class="text-[11px] text-slate-500 mt-1">Otomatis dikonversi ke tautan <code>wa.me/62...</code> saat pengunjung mengirim form.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="button" onclick="applySettings()" class="px-4 py-2 rounded-xl bg-brand-teal hover:bg-teal-800 text-white text-xs font-bold">Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "0857";
+    const STORAGE_KEY = "pandu_tka_erha_wysiwyg_v1";
+    const WA_STORAGE_KEY = "pandu_tka_erha_wa_v1";
+    const TESTI_STORAGE_KEY = "pandu_tka_erha_testi_v1";
+
+    let waNumberRaw = "081915058297";
+
+    function normalizeWaNumber(num) {
+      let digits = String(num || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+      } else if (digits.startsWith("8")) {
+        digits = "62" + digits;
+      }
+      return digits || "6281915058297";
+    }
+
+    function updateWaDisplays() {
+      const displayEl = document.getElementById("display-wa-number");
+      if (displayEl) displayEl.textContent = waNumberRaw;
+      const quickLink = document.getElementById("hero-wa-quick");
+      if (quickLink) {
+        const clean62 = normalizeWaNumber(waNumberRaw);
+        quickLink.href = `https://wa.me/${clean62}?text=${encodeURIComponent("Halo ERHA.id (USNAN ROFIK), saya ingin berkonsultasi mengenai program PANDU TKA untuk sekolah kami.")}`;
+      }
+    }
+
+    // Load saved state from localStorage on page load
+    function loadSavedState() {
+      const savedWa = localStorage.getItem(WA_STORAGE_KEY);
+      if (savedWa) {
+        waNumberRaw = savedWa;
+      }
+      updateWaDisplays();
+
+      const savedTestiHtml = localStorage.getItem(TESTI_STORAGE_KEY);
+      if (savedTestiHtml) {
+        document.getElementById("testimonials-grid").innerHTML = savedTestiHtml;
+      }
+
+      const savedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      document.querySelectorAll("[data-editable]").forEach((el) => {
+        const key = el.getAttribute("data-editable");
+        if (key && savedMap[key] !== undefined) {
+          el.innerHTML = savedMap[key];
+        }
+      });
+    }
+
+    // PIN Modal Controls
+    function openPinModal() {
+      document.getElementById("pin-error").classList.add("hidden");
+      const inp = document.getElementById("pin-input");
+      inp.value = "";
+      document.getElementById("pin-modal").classList.remove("hidden");
+      setTimeout(() => inp.focus(), 50);
+    }
+
+    function closePinModal() {
+      document.getElementById("pin-modal").classList.add("hidden");
+    }
+
+    function verifyPin(e) {
+      e.preventDefault();
+      const val = document.getElementById("pin-input").value.trim();
+      if (val === ADMIN_PIN) {
+        closePinModal();
+        enableWysiwygMode();
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+      }
+    }
+
+    // Enable / Disable WYSIWYG Mode
+    function enableWysiwygMode() {
+      document.body.classList.add("wysiwyg-active");
+      document.getElementById("main-navbar").style.top = "44px";
+      document.querySelectorAll("[data-editable]").forEach((el) => {
+        el.setAttribute("contenteditable", "true");
+      });
+    }
+
+    function exitEditMode() {
+      saveAllChanges(true);
+      document.body.classList.remove("wysiwyg-active");
+      document.getElementById("main-navbar").style.top = "0px";
+      document.querySelectorAll("[data-editable]").forEach((el) => {
+        el.removeAttribute("contenteditable");
+      });
+    }
+
+    function saveAllChanges(silent = false) {
+      const map = {};
+      document.querySelectorAll("[data-editable]").forEach((el) => {
+        const key = el.getAttribute("data-editable");
+        if (key) {
+          map[key] = el.innerHTML;
+        }
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+      localStorage.setItem(WA_STORAGE_KEY, waNumberRaw);
+
+      // Save testimonials structure cleanly
+      const testiGrid = document.getElementById("testimonials-grid");
+      if (testiGrid) {
+        localStorage.setItem(TESTI_STORAGE_KEY, testiGrid.innerHTML);
+      }
+
+      if (!silent) {
+        alert("Perubahan berhasil disimpan di browser ini. Untuk memperbarui situs secara permanen bagi semua pengunjung di GitHub Pages, klik 'Unduh HTML (GitHub Pages)' lalu timpa file index.html di repositori Anda.");
+      }
+    }
+
+    function resetContent() {
+      if (confirm("Kembalikan seluruh teks dan pengaturan ke kondisi awal bawaan?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(WA_STORAGE_KEY);
+        localStorage.removeItem(TESTI_STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    // Export updated static HTML file ready to replace index.html on GitHub Pages
+    function exportCleanHtml() {
+      saveAllChanges(true);
+      const clone = document.documentElement.cloneNode(true);
+      const bodyClone = clone.querySelector("body");
+      bodyClone.classList.remove("wysiwyg-active");
+      const navClone = clone.querySelector("#main-navbar");
+      if (navClone) navClone.style.top = "";
+      clone.querySelectorAll("[contenteditable]").forEach((el) => {
+        el.removeAttribute("contenteditable");
+      });
+      const pinModalClone = clone.querySelector("#pin-modal");
+      if (pinModalClone) pinModalClone.classList.add("hidden");
+      const setModalClone = clone.querySelector("#settings-modal");
+      if (setModalClone) setModalClone.classList.add("hidden");
+
+      const serialized = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([serialized], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Settings Modal
+    function openSettingsModal() {
+      document.getElementById("cfg-wa-input").value = waNumberRaw;
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+
+    function applySettings() {
+      const val = document.getElementById("cfg-wa-input").value.trim();
+      if (val) {
+        waNumberRaw = val;
+        updateWaDisplays();
+        saveAllChanges(true);
+      }
+      closeSettingsModal();
+    }
+
+    // Dynamic Testimonials Add / Remove in WYSIWYG mode
+    function addTestimonialCard() {
+      const grid = document.getElementById("testimonials-grid");
+      const uid = Date.now();
+      const card = document.createElement("div");
+      card.className = "testimonial-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between relative";
+      card.innerHTML = `
+        <button type="button" onclick="removeTestimonialCard(this)" class="edit-only absolute top-3 right-3 px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-bold hover:bg-rose-200">
+          Hapus
+        </button>
+        <div>
+          <div class="flex items-center gap-1 text-amber-500 text-sm mb-3">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p data-editable="testi_${uid}_quote" contenteditable="true" class="text-sm text-slate-700 leading-relaxed italic">
+            "Klik teks ini untuk menulis testimoni baru dari kepala sekolah, guru, atau mitra satuan pendidikan."
+          </p>
+        </div>
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-brand-navy text-white flex items-center justify-center font-bold text-xs">MT</div>
+          <div>
+            <div data-editable="testi_${uid}_name" contenteditable="true" class="text-sm font-bold text-brand-navy">Nama Narasumber</div>
+            <div data-editable="testi_${uid}_role" contenteditable="true" class="text-xs text-slate-500">Jabatan • Asal Sekolah</div>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    }
+
+    function removeTestimonialCard(btn) {
+      const card = btn.closest(".testimonial-card");
+      if (card && confirm("Hapus kartu testimoni ini?")) {
+        card.remove();
+      }
+    }
+
+    // Package Selector -> Scroll to Form & Select
+    function selectPackage(pkgValue) {
+      const sel = document.getElementById("f-package");
+      if (sel) sel.value = pkgValue;
+      document.getElementById("pemesanan").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Order Form -> WhatsApp Redirect
+    function submitOrderToWhatsApp(e) {
+      e.preventDefault();
+      const school = document.getElementById("f-school").value.trim();
+      const npsn = document.getElementById("f-npsn").value.trim();
+      const pic = document.getElementById("f-pic").value.trim();
+      const phone = document.getElementById("f-phone").value.trim();
+      const pkg = document.getElementById("f-package").value;
+      const notes = document.getElementById("f-notes").value.trim();
+
+      const lines = [
+        "Halo *ERHA.id* (Pimpinan: *USNAN ROFIK*),",
+        "Kami ingin mengajukan pendaftaran/pemesanan program *PANDU TKA*:",
+        "",
+        `• *Nama Sekolah:* ${school}`,
+        `• *NPSN:* ${npsn}`,
+        `• *Pemesan / Jabatan:* ${pic}`,
+        `• *No. WhatsApp PIC:* ${phone}`,
+        `• *Pilihan Skema:* ${pkg}`
+      ];
+      if (notes) {
+        lines.push(`• *Catatan:* ${notes}`);
+      }
+      lines.push("", "Mohon informasi aktivasi dan langkah selanjutnya. Terima kasih.");
+
+      const clean62 = normalizeWaNumber(waNumberRaw);
+      const waUrl = `https://wa.me/${clean62}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(waUrl, "_blank", "noopener");
+    }
+
+    // Auto-save on inline typing while in WYSIWYG mode
+    document.addEventListener("input", (e) => {
+      if (document.body.classList.contains("wysiwyg-active") && e.target.hasAttribute("data-editable")) {
+        saveAllChanges(true);
+      }
+    });
+
+    // Init
+    loadSavedState();
+  </script>
+</body>
+</html>
