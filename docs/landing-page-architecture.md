@@ -170,3 +170,14 @@ After the lead is saved successfully, open a `wa.me` link with a prefilled messa
 ## Known pre-existing Supabase risk
 
 Earlier inventory checks found existing public-schema tables with RLS disabled. The exact inventory must be refreshed before any security remediation. These tables are outside the landing-page scope. Do not enable RLS or change grants/policies on existing operational tables blindly; first map each table to the live application's required access paths and obtain separate approval.
+
+
+## Implementation status — KITAPANDU visual overhaul
+
+- The public root `index.html` has been redesigned as the KITAPANDU platform landing page with the tagline “Bersama Kita Maju”.
+- PANDU TKA remains the first featured program and retains its existing public-facing offer details: school/NPSN registration, PIC contact, service selection, notes, program explanation, testimonials, and gallery.
+- The registration form currently validates the NPSN and hands off a prefilled message to the configured ERHA WhatsApp destination. The visitor must press Send in WhatsApp. This frontend handoff is not yet a Supabase lead insert; the isolated `landing_leads` table is not wired to the public form until the dedicated `landing-lead` Edge Function is implemented and tested.
+- The obsolete `index2.html` was deleted from the development branch.
+- The previous browser-side GitHub PAT controls, browser PIN editor, and direct browser-to-GitHub publishing UI are not included in the redesigned public page. The secure authenticated admin editor and server-side publishing workflow remain future implementation work.
+- The three referenced gallery images were checked against the repository's `img/` directory.
+- This change is limited to `feat/pandu-tka-landing-v1`; it has not been merged to `main` or deployed to a production domain.
