@@ -1,3 +1,5 @@
 /admin /admin/ 301
+/pandu-tka /pandu-tka/index.html 200
+/pandu-tka/ /pandu-tka/index.html 200
 /:slug /produk.html?slug=:slug 200
 /:slug/ /produk.html?slug=:slug 200
