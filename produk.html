@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><title>Produk KITAPANDU</title>
+<meta name="description" content="Informasi produk dan program KITAPANDU.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:'DM Sans',sans-serif;background:#F7F8F4;color:#102A43}h1,h2,h3,.display{font-family:'Plus Jakarta Sans',sans-serif}</style>
+</head>
+<body class="antialiased">
+<header class="border-b border-slate-200 bg-white/90 backdrop-blur">
+<div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+<a href="/" class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl bg-[#102a43] text-xl font-black text-[#c9f06a]">K</span><span><b class="block text-lg">KITA<span class="text-[#145c78]">PANDU</span></b><small class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Bersama Kita Maju</small></span></a>
+<a href="/" class="rounded-full border border-slate-300 px-4 py-2 text-sm font-bold hover:bg-slate-50">← Beranda KITAPANDU</a>
+</div></header>
+<main class="mx-auto min-h-[70vh] max-w-6xl px-5 py-12 md:py-20">
+<div id="product-status" class="rounded-2xl bg-white p-6 text-sm text-slate-600 shadow-sm" role="status">Memuat informasi produk…</div>
+<article id="product-content" class="hidden">
+<div class="mb-8"><p id="product-category" class="text-xs font-extrabold uppercase tracking-[.18em] text-[#145c78]"></p><h1 id="product-name" class="display mt-4 text-4xl font-extrabold sm:text-6xl"></h1><p id="product-short" class="mt-6 max-w-3xl text-xl leading-9 text-slate-600"></p></div>
+<div id="product-sections" class="space-y-8"></div>
+<div class="mt-12 rounded-[2rem] bg-[#102a43] p-8 text-white md:p-12"><h2 class="display text-2xl font-extrabold">Ingin mengetahui lebih lanjut?</h2><p class="mt-3 max-w-2xl leading-7 text-slate-300">Hubungi tim KITAPANDU untuk informasi, konsultasi, dan langkah berikutnya.</p><a href="/#daftar" class="mt-7 inline-flex rounded-full bg-[#c9f06a] px-6 py-3 font-extrabold text-[#102a43] hover:bg-white">Hubungi KITAPANDU ↗</a></div>
+</article>
+</main>
+<footer class="bg-[#102a43] px-5 py-8 text-center text-sm text-slate-300">© <span id="year"></span> KITAPANDU · Bersama Kita Maju</footer>
+<script>
+(async()=>{
+const status=document.getElementById('product-status'),article=document.getElementById('product-content');
+document.getElementById('year').textContent=new Date().getFullYear();
+const params=new URLSearchParams(location.search);
+const slug=(params.get('slug')||location.pathname.split('/').filter(Boolean).pop()||'').toLowerCase();
+if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){status.textContent='Alamat produk tidak valid.';return;}
+try{
+const response=await fetch('https://ylwvjdvteqsdudrhuosd.supabase.co/functions/v1/landing-public-products',{headers:{apikey:'sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe'},cache:'no-store'});
+if(!response.ok)throw new Error('Produk belum dapat dimuat.');
+const data=await response.json(),product=(Array.isArray(data.products)?data.products:[]).find(item=>item.slug===slug);
+if(!product){status.textContent='Produk tidak ditemukan atau belum dipublikasikan.';return;}
+document.title=product.name+' — KITAPANDU';
+document.getElementById('product-category').textContent=product.category||'Program KITAPANDU';
+document.getElementById('product-name').textContent=product.name;
+document.getElementById('product-short').textContent=product.short_description||'';
+const sections=document.getElementById('product-sections');
+const content=product.content&&typeof product.content==='object'?product.content:{};
+const blocks=Array.isArray(content.sections)?content.sections:[];
+if(blocks.length){
+blocks.forEach(block=>{
+if(!block||typeof block!=='object')return;
+const section=document.createElement('section');section.className='rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-9';
+if(block.type==='hero'||block.type==='text'){
+const h=document.createElement('h2');h.className='display text-2xl font-extrabold';h.textContent=block.title||product.name;
+const p=document.createElement('p');p.className='mt-4 max-w-3xl whitespace-pre-line leading-8 text-slate-600';p.textContent=block.description||block.text||'';
+section.append(h,p);
+}else if(block.type==='features'){
+const h=document.createElement('h2');h.className='display text-2xl font-extrabold';h.textContent=block.title||'Keunggulan';
+const ul=document.createElement('ul');ul.className='mt-5 grid gap-3 md:grid-cols-2';
+(block.items||[]).forEach(item=>{const li=document.createElement('li');li.className='rounded-xl bg-[#EAF1EC] p-4 text-sm font-semibold leading-6';li.textContent='✓ '+item;ul.append(li);});
+section.append(h,ul);
+}else if(block.type==='gallery'){
+const h=document.createElement('h2');h.className='display text-2xl font-extrabold';h.textContent=block.title||'Galeri';
+const grid=document.createElement('div');grid.className='mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
+(block.items||[]).forEach(item=>{if(!item||typeof item.src!=='string'||!/^https:\/\//.test(item.src)&&!/^img\//.test(item.src))return;const figure=document.createElement('figure');figure.className='overflow-hidden rounded-xl bg-slate-50';const img=document.createElement('img');img.src=item.src;img.alt=typeof item.alt==='string'?item.alt:'';img.loading='lazy';img.className='aspect-[4/3] w-full object-cover';figure.append(img);if(item.caption){const cap=document.createElement('figcaption');cap.className='p-3 text-sm font-semibold';cap.textContent=item.caption;figure.append(cap);}grid.append(figure);});
+section.append(h,grid);
+}else return;
+sections.append(section);
+});
+}
+if(!blocks.length&&product.description){const section=document.createElement('section');section.className='rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-9';const p=document.createElement('p');p.className='whitespace-pre-line leading-8 text-slate-600';p.textContent=product.description;section.append(p);sections.append(section);}
+status.classList.add('hidden');article.classList.remove('hidden');
+}catch(error){status.textContent=error.message||'Koneksi bermasalah. Silakan muat ulang halaman.';}
+})();
+</script>
+</body></html>
