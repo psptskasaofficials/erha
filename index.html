@@ -26,6 +26,7 @@
     .focus-ring:focus-visible{outline:3px solid #C9F06A;outline-offset:3px}
     @media(prefers-reduced-motion:no-preference){.float{animation:float 6s ease-in-out infinite}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
   </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="antialiased">
   <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:top-3 focus:left-3 focus:bg-white focus:px-4 focus:py-3 focus:rounded-xl">Lewati ke konten</a>
@@ -144,7 +145,18 @@
             <div class="grid gap-4 sm:grid-cols-2"><div><label for="f-pic" class="mb-2 block text-sm font-bold">Nama & jabatan pemesan <span class="text-rose-600">*</span></label><input id="f-pic" name="pic" required maxlength="160" autocomplete="name" placeholder="Kepala Sekolah / Wakakur / Guru" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-ocean focus:ring-2 focus:ring-ocean/15"></div><div><label for="f-phone" class="mb-2 block text-sm font-bold">WhatsApp sekolah / PIC <span class="text-rose-600">*</span></label><input id="f-phone" name="phone" type="tel" required maxlength="24" autocomplete="tel" placeholder="08xxxxxxxxxx" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-ocean focus:ring-2 focus:ring-ocean/15"></div></div>
             <div><label for="f-package" class="mb-2 block text-sm font-bold">Skema layanan <span class="text-rose-600">*</span></label><select id="f-package" name="package" required class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-ocean focus:ring-2 focus:ring-ocean/15"><option value="Gratis 1 Minggu (Sekolah Terdaftar)">Gratis 1 Minggu — Uji Coba Sekolah Terdaftar</option><option value="Akses Tes Rp 100.000 / Siklus">Akses Tes — Rp100.000 / Siklus</option><option value="Premium Sekolah Rp 1.000.000 / Tahun (NPSN)" selected>Premium Sekolah — Rp1.000.000 / Tahun / NPSN</option></select></div>
             <div><label for="f-notes" class="mb-2 block text-sm font-bold">Catatan / rencana pelaksanaan</label><textarea id="f-notes" name="notes" rows="3" maxlength="1000" placeholder="Ceritakan kebutuhan atau rencana sekolah Anda (opsional)" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-ocean focus:ring-2 focus:ring-ocean/15"></textarea></div>
-            <button type="submit" class="focus-ring w-full rounded-full bg-ink px-6 py-4 font-extrabold text-white transition hover:bg-ocean">Lanjutkan ke WhatsApp <span aria-hidden="true">↗</span></button>
+            <div class="space-y-3">
+              <label class="flex items-start gap-3 text-sm leading-6 text-slate-600">
+                <input id="f-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 rounded border-slate-300 text-ocean focus:ring-ocean">
+                <span>Saya menyetujui data sekolah dan kontak ini digunakan oleh KITAPANDU/ERHA untuk menindaklanjuti permintaan PANDU TKA. <a href="kebijakan-privasi.html" target="_blank" rel="noopener" class="font-bold text-ocean underline">Baca Kebijakan Privasi</a>.</span>
+              </label>
+              <div class="cf-turnstile" data-sitekey="__TURNSTILE_SITE_KEY__" data-action="lead_submit" data-theme="light"></div>
+              <div aria-hidden="true" class="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+                <label for="f-website">Leave this field empty</label>
+                <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+              </div>
+            </div>
+            <button type="submit" class="focus-ring w-full rounded-full bg-ink px-6 py-4 font-extrabold text-white transition hover:bg-ocean">Simpan & lanjutkan ke WhatsApp <span aria-hidden="true">↗</span></button>
             <p id="form-feedback" class="hidden rounded-xl bg-rose-50 p-3 text-sm text-rose-700" role="alert"></p>
             <p class="text-xs leading-5 text-slate-400">Informasi pada formulir digunakan untuk menindaklanjuti permintaan terkait program PANDU TKA. Jangan masukkan data pribadi murid pada kolom catatan.</p>
           </form>
@@ -162,8 +174,11 @@
 
   <script>
     const WHATSAPP_DESTINATION = '6281915058297';
+    const SUPABASE_FUNCTION_URL = 'https://ylwvjdvteqsdudrhuosd.supabase.co/functions/v1/landing-lead';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe';
     const form = document.getElementById('order-form');
     const feedback = document.getElementById('form-feedback');
+    const submitButton = form.querySelector('button[type="submit"]');
     document.getElementById('year').textContent = new Date().getFullYear();
 
     document.querySelectorAll('.package-button').forEach((button) => {
@@ -173,7 +188,12 @@
       });
     });
 
-    form.addEventListener('submit', (event) => {
+    function showFeedback(message) {
+      feedback.textContent = message;
+      feedback.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       feedback.classList.add('hidden');
       const school = document.getElementById('f-school').value.trim();
@@ -182,35 +202,75 @@
       const phone = document.getElementById('f-phone').value.trim();
       const selectedPackage = document.getElementById('f-package').value;
       const notes = document.getElementById('f-notes').value.trim();
+      const turnstileToken = document.querySelector('[name="cf-turnstile-response"]')?.value || '';
 
       if (!/^[0-9]{8}$/.test(npsn)) {
-        feedback.textContent = 'NPSN harus terdiri dari tepat 8 digit angka.';
-        feedback.classList.remove('hidden');
+        showFeedback('NPSN harus terdiri dari tepat 8 digit angka.');
         document.getElementById('f-npsn').focus();
         return;
       }
       if (!/^[0-9+() .-]{8,24}$/.test(phone)) {
-        feedback.textContent = 'Periksa kembali nomor WhatsApp sekolah atau PIC.';
-        feedback.classList.remove('hidden');
+        showFeedback('Periksa kembali nomor WhatsApp sekolah atau PIC.');
         document.getElementById('f-phone').focus();
         return;
       }
+      if (!document.getElementById('f-consent').checked) {
+        showFeedback('Mohon setujui penggunaan data sebelum melanjutkan.');
+        document.getElementById('f-consent').focus();
+        return;
+      }
+      if (!turnstileToken) {
+        showFeedback('Silakan selesaikan verifikasi keamanan terlebih dahulu.');
+        return;
+      }
 
-      const message = [
-        'Halo Tim KITAPANDU / ERHA, saya ingin mengajukan layanan PANDU TKA.',
-        '',
-        'Nama Sekolah: ' + school,
-        'NPSN: ' + npsn,
-        'Nama & Jabatan: ' + pic,
-        'WhatsApp PIC: ' + phone,
-        'Skema Layanan: ' + selectedPackage,
-        'Catatan: ' + (notes || '-'),
-        '',
-        'Mohon informasi langkah selanjutnya. Terima kasih.'
-      ].join('\n');
-      const url = 'https://wa.me/' + WHATSAPP_DESTINATION + '?text=' + encodeURIComponent(message);
-      const popup = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!popup) window.location.href = url;
+      const popup = window.open('about:blank', '_blank');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Menyimpan data...';
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const response = await fetch(SUPABASE_FUNCTION_URL, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY},
+          body: JSON.stringify({
+            school_name: school, npsn, contact_name: pic, whatsapp: phone,
+            interest_package: selectedPackage, notes,
+            consent: true,
+            website: document.getElementById('f-website').value,
+            turnstile_token: turnstileToken,
+            landing_path: window.location.pathname,
+            utm_source: params.get('utm_source') || null,
+            utm_medium: params.get('utm_medium') || null,
+            utm_campaign: params.get('utm_campaign') || null
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) {
+          if (popup) popup.close();
+          if (response.status === 429) showFeedback('Pengajuan dari NPSN ini sudah mencapai batas sementara. Silakan coba kembali satu jam lagi atau hubungi tim KITAPANDU.');
+          else if (response.status === 503) showFeedback('Layanan pendaftaran sedang disiapkan. Silakan coba kembali beberapa saat lagi.');
+          else showFeedback(result.error || 'Data belum berhasil disimpan. Periksa koneksi dan coba kembali.');
+          if (window.turnstile) window.turnstile.reset();
+          return;
+        }
+        const message = [
+          'Halo Tim KITAPANDU / ERHA, saya ingin mengajukan layanan PANDU TKA.',
+          '', 'Nama Sekolah: ' + school, 'NPSN: ' + npsn,
+          'Nama & Jabatan: ' + pic, 'WhatsApp PIC: ' + phone,
+          'Skema Layanan: ' + selectedPackage, 'Catatan: ' + (notes || '-'),
+          '', 'Data awal sudah saya kirim melalui formulir KITAPANDU. Mohon informasi langkah selanjutnya. Terima kasih.'
+        ].join('\n');
+        const whatsappUrl = 'https://wa.me/' + WHATSAPP_DESTINATION + '?text=' + encodeURIComponent(message);
+        if (popup) popup.location.href = whatsappUrl;
+        else window.location.href = whatsappUrl;
+      } catch (_error) {
+        if (popup) popup.close();
+        showFeedback('Koneksi bermasalah. Data belum dapat dikirim. Silakan coba kembali.');
+        if (window.turnstile) window.turnstile.reset();
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Simpan & lanjutkan ke WhatsApp <span aria-hidden="true">↗</span>';
+      }
     });
   </script>
 </body>
