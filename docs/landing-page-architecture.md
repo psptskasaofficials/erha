@@ -1,10 +1,19 @@
-# PANDU TKA Marketing Landing Page — Technical Plan
+# KITAPANDU Platform — PANDU TKA Landing Page Technical Plan
+
+## Brand and product structure
+
+- **KITAPANDU** is the public-facing master brand and multi-program platform/ecosystem.
+- **Tagline:** “Bersama Kita Maju”.
+- **ERHA** remains the business/operator identity for legal, contractual, invoicing, and operational matters.
+- **PANDU TKA** is the first program/product under KITAPANDU. Preserve its existing name, content, visual identity, and working functionality during this rollout.
+- Future programs may have their own landing pages, content, lead forms, WhatsApp destinations, and publishing settings under the KITAPANDU platform.
+- This brand decision does not authorize a domain purchase, DNS change, trademark claim, or production rebrand. Check domain and trademark availability before making those commitments.
 
 ## Decisions
 
 - Repository: `psptskasaofficials/erha`
 - Development branch: `feat/pandu-tka-landing-v1` (based on `main`)
-- Public site: keep the current PANDU TKA content and visual identity while incrementally modularizing the existing static site.
+- Public site: keep the current PANDU TKA content and visual identity while incrementally modularizing the existing static site. KITAPANDU should be introduced as the parent platform identity without removing PANDU TKA identity.
 - Editor: hybrid WYSIWYG — inline editing for text/media plus drag-and-drop ordering and visibility controls for approved page sections.
 - Backend: existing Supabase project `panduintka` (`ylwvjdvteqsdudrhuosd`), with a dedicated landing-page data area.
 - Publishing: GitHub fine-grained PAT held only as a Supabase Edge Function secret. Never expose it to browser JavaScript, HTML, localStorage, logs, or Git history.
@@ -21,11 +30,21 @@
 
 ## Target architecture
 
+### KITAPANDU platform and program model
+
+- Treat KITAPANDU as the parent platform, not a marketplace in the initial release.
+- Keep program-specific content and configuration isolated. Each program can eventually define its own landing page, lead form, WhatsApp destination, SEO metadata, and publishing configuration.
+- PANDU TKA remains the first program and must continue to work throughout the migration.
+- Use a stable program identifier/slug (initially `pandu-tka`) in the future content model and lead flow.
+- The current `landing_leads` table is the isolated PANDU TKA lead store and does not yet contain a program identifier. Before enabling multiple programs, add a nullable/backward-compatible program identifier or an additive migration with a safe default. Do not change the existing form's behavior as part of that future schema extension.
+- Do not introduce marketplace features such as third-party vendor onboarding, checkout, commissions, or multi-seller catalog unless separately approved.
+
 ### Public website
 
-- Preserve the existing marketing copy and PANDU TKA brand elements.
+- Preserve the existing PANDU TKA marketing copy, functionality, and visual identity.
+- Introduce KITAPANDU as the parent platform identity in a restrained way; do not rename or remove PANDU TKA.
 - Make the layout responsive and keep semantic headings, accessible form labels, keyboard support, and fast-loading media.
-- Keep the page content in a structured document (for example `content/landing-page.json`) so routine copy changes do not require editing the rendering code.
+- Keep page content in a structured document (for example `content/programs/pandu-tka.json`) so routine copy changes do not require editing rendering code.
 - Keep section types constrained to an approved set: hero, problem, benefits, features, workflow, gallery, packages, testimonials, FAQ, lead form, and footer.
 - Support draft preview without publishing.
 
@@ -41,36 +60,41 @@
   - desktop/mobile preview;
   - draft, publish, and publish-status feedback.
 - Store editor draft locally only as a convenience; never store access tokens, PATs, service keys, or other secrets in browser storage.
-- The editor sends the final structured content to an authenticated Edge Function.
+- The editor sends final structured content to an authenticated Edge Function.
+- Admin configuration should be scoped to a program so editing one program cannot overwrite another program's content.
 
 ### Supabase
 
-Use the existing `panduintka` project. Do not modify the existing PANDU TKA operational tables as part of this landing-page rollout.
+Use the existing `panduintka` project. Do not modify existing PANDU TKA operational tables, existing policies, or existing Edge Functions as part of this landing-page rollout.
 
-Create an isolated `landing_leads` table with:
-- `id` UUID primary key;
-- `created_at` timestamptz;
+The isolated `public.landing_leads` table has been created for the current PANDU TKA landing page with:
+- `id` UUID primary key and `created_at` timestamptz;
 - `school_name`, `npsn`, `education_level`;
 - `contact_name`, `contact_role`, `whatsapp`;
 - `interest_package`, `region`, `notes`;
 - `source`, `utm_source`, `utm_medium`, `utm_campaign`, `landing_path`;
 - `consent_at`;
-- `sheet_sync_status`, `sheet_synced_at`, `sheet_sync_error` (do not store credentials or full upstream response bodies here).
+- `sheet_sync_status`, `sheet_synced_at`, `sheet_sync_error`.
 
 Security:
-- Enable RLS on `landing_leads`.
-- Do not grant anonymous or authenticated users direct table access.
-- Only server-side Edge Functions using a Supabase secret/service credential may insert or update rows.
+- RLS is enabled on `landing_leads`.
+- Anonymous and authenticated clients have no direct table access.
+- The server-side service role has the required access; it must only be used inside trusted server-side code.
 - Do not put a service-role/secret key in the website bundle.
 - Use input validation, request-size limits, a honeypot, origin allowlisting, rate limiting, and CAPTCHA/Turnstile before public launch.
 - Avoid collecting student data; this form is for school/business contacts only.
 - Retain a consent statement and privacy-policy link.
+- Any future multi-program schema extension must be additive and separately verified. Do not alter existing operational tables.
 
 ### Edge Functions
 
-1. `landing-lead` — public endpoint, JWT verification disabled only because visitors are anonymous; compensate with strict server-side validation, origin checks, honeypot, rate limiting, and CAPTCHA/Turnstile. Insert into Supabase first, then attempt Sheets sync. A Sheets outage must not lose the lead.
-2. `landing-publish` — authenticated endpoint. Validate the Supabase user and admin authorization server-side. Accept only allowed content schema and image paths. Commit content/assets to the configured GitHub repository using the PAT secret. Use the GitHub Contents API with SHA checks and explicit commit messages. Do not accept arbitrary repository names, paths, branch names, or file contents from untrusted callers.
+The existing `panduin-api` function is operational and must not be redeployed, renamed, or modified for this project.
+
+1. `landing-lead` — new isolated public endpoint; JWT verification may be disabled only because visitors are anonymous. Compensate with strict server-side validation, origin checks, honeypot, rate limiting, and CAPTCHA/Turnstile. Insert into Supabase first, then attempt Sheets sync. A Sheets outage must not lose the lead.
+2. `landing-publish` — new authenticated endpoint. Validate the Supabase user and admin authorization server-side. Accept only the allowed content schema and approved asset paths. Commit content/assets to the configured GitHub repository using the PAT secret. Use GitHub Contents API with SHA checks and explicit commit messages. Do not accept arbitrary repository names, paths, branch names, or file contents from untrusted callers.
 3. Optional `landing-sheets-retry` — authenticated/admin or scheduled retry for leads whose Sheets sync failed.
+
+Deploy new functions under new names only. Never replace `panduin-api`.
 
 ### Google Sheets
 
@@ -80,7 +104,7 @@ Supabase remains the system of record. Add a retry path so temporary Sheets erro
 
 ### WhatsApp
 
-After the lead is saved successfully, open a `wa.me` link with a prefilled message containing the school, NPSN, contact, and selected program. Normalize Indonesian phone numbers to international format. Do not claim a WhatsApp message was sent; the visitor must press Send in WhatsApp.
+After the lead is saved successfully, open a `wa.me` link with a prefilled message containing the school, NPSN, contact, and selected program. Normalize Indonesian phone numbers to international format. Do not claim a WhatsApp message was sent; the visitor must press Send in WhatsApp. Keep the destination configurable per program when multi-program support is implemented.
 
 ### GitHub publishing and PAT
 
@@ -96,18 +120,20 @@ After the lead is saved successfully, open a `wa.me` link with a prefilled messa
 ### Phase 0 — safety and baseline
 - Work only on `feat/pandu-tka-landing-v1`.
 - Preserve `main` unchanged.
+- Preserve current PANDU TKA functionality and existing Supabase operational services.
 - Remove browser-side PAT handling and insecure PIN-only assumptions as part of the publishing/editor migration.
 - Confirm hosting/deployment mechanism before changing build output.
 
-### Phase 1 — landing page structure
-- Audit and consolidate the existing content from `index.html` and `index2.html`.
-- Extract content into a versioned structured file.
+### Phase 1 — landing page structure and KITAPANDU identity
+- Audit and consolidate existing content from `index.html` and `index2.html`.
+- Extract PANDU TKA content into a versioned structured file under a program-specific path.
+- Add KITAPANDU parent-brand elements while retaining PANDU TKA identity and existing behavior.
 - Improve CTA placement, mobile layout, form accessibility, privacy/consent copy, and page metadata.
-- Keep current site deployable.
+- Keep the current site deployable.
 
 ### Phase 2 — lead capture
-- Add isolated schema/migration for `landing_leads` with RLS enabled and no public policies.
-- Implement and test `landing-lead`.
+- Use the existing isolated `landing_leads` schema with RLS enabled and no public policies.
+- Implement and test the new `landing-lead` function without changing `panduin-api`.
 - Add Google Apps Script receiver and retry handling.
 - Add WhatsApp prefilled handoff after successful save.
 
@@ -115,6 +141,7 @@ After the lead is saved successfully, open a `wa.me` link with a prefilled messa
 - Add protected admin login using Supabase Auth.
 - Add inline text/media editor and drag-and-drop approved sections.
 - Add preview, draft save, and validation.
+- Scope editor content/configuration to a program.
 - Do not expose server secrets to the editor.
 
 ### Phase 4 — GitHub publishing
@@ -123,10 +150,12 @@ After the lead is saved successfully, open a `wa.me` link with a prefilled messa
 - Commit content and approved assets to a development/content branch.
 - Verify the commit and deployment before merging to production.
 
-### Phase 5 — QA and launch
+### Phase 5 — multi-program readiness, QA and launch
+- Add an additive program identifier to lead/content configuration only after reviewing backward compatibility.
 - Test mobile/desktop, keyboard accessibility, form validation, duplicate submissions, spam protection, Sheets outage/retry, WhatsApp handoff, unauthorized admin access, and publish conflicts.
 - Run Supabase security/performance checks for the new objects.
 - Confirm privacy notice, retention period, and operational ownership before public launch.
+- Check KITAPANDU domain and trademark availability before purchase or public legal claims.
 
 ## Required operator-provided setup (never commit these values)
 
@@ -134,10 +163,10 @@ After the lead is saved successfully, open a `wa.me` link with a prefilled messa
 - Google Apps Script Web App URL and shared secret.
 - GitHub fine-grained PAT scoped to `psptskasaofficials/erha`.
 - Admin email address(es) allowed to access the editor.
-- Approved WhatsApp destination number.
+- Approved WhatsApp destination number(s), preferably configurable per program.
 - Public website domain/origin and hosting/deployment target.
 - Privacy-policy URL and approved consent wording.
 
 ## Known pre-existing Supabase risk
 
-The database inventory reported 17 existing public tables with RLS disabled. These are outside the landing-page scope and must be reviewed separately. Do not enable RLS on those tables blindly: policies must be designed against the live application's required access paths first.
+Earlier inventory checks found existing public-schema tables with RLS disabled. The exact inventory must be refreshed before any security remediation. These tables are outside the landing-page scope. Do not enable RLS or change grants/policies on existing operational tables blindly; first map each table to the live application's required access paths and obtain separate approval.
