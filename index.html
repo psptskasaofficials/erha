@@ -348,7 +348,7 @@
     products.forEach(product=>{
       if(!product||typeof product.slug!=='string'||typeof product.name!=='string')return;
       const link=document.createElement('a');
-      link.href='/'+encodeURIComponent(product.slug);
+      link.href='/produk?slug='+encodeURIComponent(product.slug);
       link.className='block rounded-xl px-3 py-2.5 hover:bg-[#EAF1EC] hover:text-[#145C78]';
       const name=document.createElement('span');name.className='block font-bold';name.textContent=product.name;
       const description=document.createElement('span');description.className='mt-0.5 block text-xs font-normal leading-5 text-slate-500';description.textContent=product.short_description||product.category||'Lihat informasi produk';
