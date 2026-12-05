@@ -79,7 +79,7 @@ $('nav-products').className=productsOn?'rounded-xl bg-[#102a43] px-5 py-3 text-s
 $('nav-packages').className=!productsOn?'rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white':'rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700';
 }
 function productFormReset(){
-editingProductId=null;$('product-form').reset();$('product-category').value='Program';
+editingProductId=null;$('product-form').reset();$('product-slug').disabled=false;$('product-category').value='Program';
 $('product-form-title').textContent='Tambah produk';$('product-save').textContent='Simpan Draft Produk';
 $('product-form-status').textContent='';$('product-form').classList.remove('hidden');
 }
