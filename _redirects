@@ -1,0 +1,3 @@
+/admin /admin/ 301
+/:slug /produk.html?slug=:slug 200
+/:slug/ /produk.html?slug=:slug 200
