@@ -40,6 +40,12 @@
 <div class="mt-5 flex flex-wrap items-center justify-between gap-3"><div><h5 class="font-bold">Foto galeri produk</h5><p class="mt-1 text-xs leading-5 text-slate-500">Tambahkan tautan gambar HTTPS, teks alternatif, dan keterangan foto. Maksimal 12 foto.</p></div><button id="product-add-gallery-item" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold">+ Tambah foto</button></div>
 <div id="product-gallery-list" class="mt-4 grid gap-3"></div>
 </section>
+<section class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+<h4 class="font-extrabold">Harga dan pilihan pemesanan</h4>
+<p class="mt-1 text-xs leading-5 text-slate-600">Tambahkan pilihan paket atau harga untuk produk ini. Setiap pilihan akan memiliki tombol Pesan via WhatsApp dengan nama produk, paket, dan harga otomatis.</p>
+<div id="product-pricing-list" class="mt-4 grid gap-3"></div>
+<button id="product-add-price" type="button" class="mt-4 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-bold text-emerald-800">+ Tambah pilihan harga</button>
+</section>
 <div class="mt-5 flex flex-wrap gap-2"><button id="product-save" type="submit" class="rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white">Simpan Draft Produk</button><button id="product-cancel" type="button" class="rounded-xl border px-5 py-3 text-sm font-bold">Batal</button></div>
 <p id="product-form-status" class="mt-3 text-sm text-slate-500" aria-live="polite"></p>
 </form>
@@ -86,6 +92,7 @@ packages.forEach(p=>{const card=document.createElement('article');card.className
 let products=[];
 let editingProductId=null;
 let productGalleryItems=[];
+let productPricingItems=[];
 const productValue=id=>$(id).value.trim();
 function showEditorTab(tab){
 const productsOn=tab==='products';
@@ -97,7 +104,7 @@ $('nav-packages').className=!productsOn?'rounded-xl bg-[#102a43] px-5 py-3 text-
 function productFormReset(){
 editingProductId=null;$('product-form').reset();$('product-slug').disabled=false;$('product-category').value='Program';
 $('product-hero-title').value='';$('product-hero-description').value='';$('product-features').value='';
-$('product-gallery-title').value='Galeri';productGalleryItems=[];renderProductGallery();
+$('product-gallery-title').value='Galeri';productGalleryItems=[];productPricingItems=[];renderProductGallery();renderProductPricing();
 $('product-form-title').textContent='Tambah produk';$('product-save').textContent='Simpan Draft Produk';
 $('product-form-status').textContent='';$('product-form').classList.remove('hidden');
 }
@@ -141,6 +148,22 @@ wrap.append(title,input);grid.append(wrap);
 card.append(top,grid);list.append(card);
 });
 }
+function renderProductPricing(){
+const list=$('product-pricing-list');if(!list)return;list.replaceChildren();
+if(!productPricingItems.length){const empty=document.createElement('p');empty.className='rounded-xl border border-dashed border-emerald-200 bg-white p-4 text-sm text-slate-500';empty.textContent='Belum ada pilihan harga. Tambahkan paket atau harga produk.';list.append(empty);return;}
+productPricingItems.forEach((item,index)=>{
+const card=document.createElement('article');card.className='rounded-xl border border-emerald-100 bg-white p-4';
+const top=document.createElement('div');top.className='mb-3 flex items-center justify-between gap-3';
+const heading=document.createElement('strong');heading.className='text-sm';heading.textContent='Pilihan '+(index+1);
+const remove=document.createElement('button');remove.type='button';remove.className='text-xs font-bold text-rose-700 underline';remove.textContent='Hapus';remove.addEventListener('click',()=>{productPricingItems.splice(index,1);renderProductPricing();});top.append(heading,remove);
+const grid=document.createElement('div');grid.className='grid gap-3 md:grid-cols-3';
+[['Nama paket/pilihan','name','Contoh: Paket Tahunan'],['Harga','price','Contoh: Rp1.000.000 atau Gratis'],['Keterangan','description','Contoh: Berlaku untuk satu sekolah per tahun']].forEach(([label,key,placeholder])=>{
+const wrap=document.createElement('label');wrap.className='block';const title=document.createElement('span');title.className='lbl';title.textContent=label;
+const input=document.createElement('input');input.type='text';input.className='field';input.maxLength=key==='description'?180:80;input.placeholder=placeholder;input.value=item[key]||'';input.addEventListener('input',()=>{productPricingItems[index][key]=input.value;});wrap.append(title,input);grid.append(wrap);
+});
+card.append(top,grid);list.append(card);
+});
+}
 function editProduct(p){
 editingProductId=p.id;$('product-form-title').textContent='Edit produk';
 $('product-save').textContent='Simpan Perubahan Draft';
@@ -157,7 +180,9 @@ $('product-hero-description').value=hero.description||p.short_description||'';
 $('product-features').value=Array.isArray(features.items)?features.items.join('\n'):'';
 $('product-gallery-title').value=gallery.title||'Galeri';
 productGalleryItems=Array.isArray(gallery.items)?gallery.items.map(x=>({src:x.src||'',alt:x.alt||'',caption:x.caption||''})).slice(0,12):[];
-renderProductGallery();
+const pricing=draftSections.find(x=>x?.type==='pricing')||{};
+productPricingItems=Array.isArray(pricing.items)?pricing.items.map(x=>({name:x.name||'',price:x.price||'',description:x.description||''})).slice(0,10):[];
+renderProductGallery();renderProductPricing();
 $('product-form-status').textContent=p.status==='published'?'Perubahan disimpan sebagai draft dan tidak mengubah halaman tayang sebelum diterbitkan.':'Alamat halaman tidak dapat diubah setelah produk dibuat.';
 $('product-form').classList.remove('hidden');$('product-form').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -196,6 +221,7 @@ $('nav-products').addEventListener('click',()=>showEditorTab('products'));
 $('nav-packages').addEventListener('click',()=>showEditorTab('packages'));
 $('new-product').addEventListener('click',()=>productFormReset());
 $('product-add-gallery-item').addEventListener('click',()=>{if(productGalleryItems.length>=12){$('product-form-status').textContent='Galeri maksimal berisi 12 foto.';return;}productGalleryItems.push({src:'',alt:'',caption:''});renderProductGallery();});
+$('product-add-price').addEventListener('click',()=>{if(productPricingItems.length>=10){$('product-form-status').textContent='Maksimal 10 pilihan harga per produk.';return;}productPricingItems.push({name:'',price:'',description:''});renderProductPricing();});
 $('product-cancel').addEventListener('click',()=>{productFormReset();$('product-form').classList.add('hidden');});
 $('product-name').addEventListener('input',()=>{if(editingProductId)return;$('product-slug').value=$('product-name').value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80);});
 $('product-form').addEventListener('submit',async e=>{
@@ -203,7 +229,8 @@ e.preventDefault();$('product-save').disabled=true;$('product-form-status').text
 const sections=[
 {type:'hero',title:productValue('product-hero-title')||productValue('product-name'),description:productValue('product-hero-description')||productValue('product-short')},
 {type:'features',title:'Keunggulan',items:$('product-features').value.split('\n').map(x=>x.trim()).filter(Boolean)},
-{type:'gallery',title:productValue('product-gallery-title')||'Galeri',items:productGalleryItems.map(x=>({src:x.src.trim(),alt:x.alt.trim(),caption:x.caption.trim()})).filter(x=>x.src)}
+{type:'gallery',title:productValue('product-gallery-title')||'Galeri',items:productGalleryItems.map(x=>({src:x.src.trim(),alt:x.alt.trim(),caption:x.caption.trim()})).filter(x=>x.src)},
+{type:'pricing',title:'Harga Produk',items:productPricingItems.map(x=>({name:x.name.trim(),price:x.price.trim(),description:x.description.trim()})).filter(x=>x.name&&x.price)}
 ];
 const payload={name:productValue('product-name'),category:productValue('product-category'),short_description:productValue('product-short'),description:productValue('product-description'),content:{sections}};
 if(!editingProductId)payload.slug=productValue('product-slug');

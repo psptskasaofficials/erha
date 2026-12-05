@@ -30,7 +30,7 @@ const validText = (v: unknown, max: number, required = false): v is string =>
 const validProductContent = (value: unknown): value is { sections: Record<string, unknown>[] } => {
   if (!value || typeof value !== "object" || !Array.isArray((value as Record<string, unknown>).sections)) return false;
   const sections = (value as { sections: unknown[] }).sections;
-  if (sections.length > 3) return false;
+  if (sections.length > 4) return false;
   for (const section of sections) {
     if (!section || typeof section !== "object") return false;
     const item = section as Record<string, unknown>;
@@ -48,6 +48,14 @@ const validProductContent = (value: unknown): value is { sections: Record<string
           (/^https:\/\//.test(photo.src) || /^img\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp|gif)$/i.test(photo.src)) &&
           validText(photo.alt, 200) && validText(photo.caption, 200);
       })) return false;
+    } else if (item.type === "pricing") {
+      if (!validText(item.title, 100) || !Array.isArray(item.items) || item.items.length > 10 ||
+        !item.items.every(x => {
+          if (!x || typeof x !== "object") return false;
+          const price = x as Record<string, unknown>;
+          return validText(price.name, 80, true) && validText(price.price, 80, true) &&
+            validText(price.description, 180);
+        })) return false;
     } else return false;
   }
   return true;
