@@ -204,3 +204,15 @@ Earlier inventory checks found existing public-schema tables with RLS disabled. 
 - No public `index.html`, production branch, `main`, existing lead function, `panduin-api`, operational table, or database schema was changed in this phase.
 - The editor interface currently verifies identity only. Package/text/gallery editing and server-side publishing are not yet implemented.
 - Before testing on a preview deployment, add that exact preview URL (or a narrowly scoped `https://*.kitapandu.pages.dev/admin` pattern if supported) to Supabase Authentication URL Configuration > Redirect URLs. The existing production `/admin` redirect remains separate.
+
+
+## Implementation status — visual package editor (initial)
+
+- Added an isolated `public.landing_editor_packages` table with RLS enabled. Anonymous/authenticated roles can read only the `published_packages` column; they cannot read drafts or write any column. The service role is used only inside the server-side editor function.
+- Seeded the current three PANDU TKA offers (trial, per-cycle test, and annual premium) as both initial draft and published content.
+- Added `landing-editor-packages` Edge Function. Public GET returns only published package content. Admin draft reads and writes require a valid Supabase session and a server-side allowlist check for the two approved administrator emails. The publish action copies validated package data to the published column.
+- Expanded the isolated `landing-lead-preview` origin check to accept HTTPS Cloudflare Pages preview hostnames belonging to `kitapandu.pages.dev`, so the editor preview deployment can continue testing the isolated preview form. It still writes only to `landing_lead_preview_tests`.
+- Updated `admin/index.html` on `feat/kitapandu-visual-editor` with package fields, a live preview, Save Draft, and Publish controls.
+- Updated the branch's public `index.html` to load published package content at runtime and synchronize visible package labels with the form. The existing package identifiers submitted by the lead form remain unchanged to preserve compatibility with the current lead validation.
+- This implementation is confined to the editor branch and isolated editor data/functionality. No production branch, `main`, `landing-lead`, `panduin-api`, or PANDU TKA operational tables were changed.
+- The editor still needs an end-to-end browser test before relying on Save Draft or Publish. Publishing updates the published package record read by the landing page; it does not commit HTML to GitHub.
