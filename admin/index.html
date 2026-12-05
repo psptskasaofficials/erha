@@ -102,6 +102,7 @@ const actions=document.createElement('div');actions.className='mt-4 flex gap-2';
 const edit=document.createElement('button');edit.type='button';edit.className='rounded-lg border px-4 py-2 text-sm font-bold';edit.textContent='Edit';edit.addEventListener('click',()=>editProduct(product));
 actions.append(edit);
 if(product.status!=='archived'){const archive=document.createElement('button');archive.type='button';archive.className='rounded-lg border border-rose-200 px-4 py-2 text-sm font-bold text-rose-700';archive.textContent='Arsipkan';archive.addEventListener('click',()=>archiveProduct(product));actions.append(archive);}
+const del=document.createElement('button');del.type='button';del.className='rounded-lg border border-red-300 px-4 py-2 text-sm font-bold text-red-700';del.textContent='Hapus';del.addEventListener('click',()=>deleteProduct(product));actions.append(del);
 card.append(top,category,desc,path,actions);list.append(card);
 });
 }
@@ -119,6 +120,15 @@ $('products-status').textContent='Memuat daftar produk…';
 const {data,error}=await sb.functions.invoke('landing-editor-products',{method:'GET'});
 if(error||!data?.products)throw error||new Error(data?.error||'Daftar produk belum tersedia.');
 products=data.products;renderProducts();$('products-status').textContent='Daftar produk berhasil dimuat. Semua produk baru masih berupa draft.';
+}
+async function deleteProduct(p){
+if(!confirm('Hapus permanen produk "'+p.name+'"? Data produk ini tidak dapat dipulihkan. Jika hanya ingin menyembunyikannya, pilih Arsipkan.'))return;
+$('products-status').textContent='Menghapus produk…';
+const {data,error}=await sb.functions.invoke('landing-editor-products',{body:{action:'delete',id:p.id}});
+if(error||!data?.ok){$('products-status').textContent=data?.error||error?.message||'Produk belum dapat dihapus.';return;}
+if(editingProductId===p.id){productFormReset();$('product-form').classList.add('hidden');}
+$('products-status').textContent='Produk berhasil dihapus.';
+await loadProducts();
 }
 async function archiveProduct(p){
 if(!confirm('Arsipkan produk "'+p.name+'"? Produk tidak dihapus, dan tidak akan ditampilkan sebagai produk aktif di editor.'))return;
