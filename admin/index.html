@@ -10,7 +10,8 @@
 <main class="mx-auto max-w-7xl px-5 py-8">
 <section id="login" class="mx-auto max-w-lg rounded-3xl border bg-white p-8 shadow-sm"><h1 class="text-2xl font-extrabold">Masuk ke Editor</h1><p class="mt-2 text-sm leading-6 text-slate-600">Gunakan salah satu akun Google administrator. Halaman publik KITAPANDU tidak memerlukan login.</p><button id="google-login" class="mt-6 w-full rounded-xl bg-[#102a43] px-5 py-4 font-bold text-white">Masuk dengan Google</button></section>
 <div id="status" class="mx-auto mt-5 max-w-3xl rounded-xl bg-slate-100 p-4 text-sm text-slate-700" role="status" aria-live="polite">Memeriksa sesi login…</div>
-<section id="editor" class="hidden">\n<nav class="mt-7 flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label="Menu editor">
+<section id="editor" class="hidden">
+<nav class="mt-7 flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label="Menu editor">
 <button id="nav-products" type="button" class="rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white">Produk</button>
 <button id="nav-packages" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700">Paket PANDU TKA</button>
 </nav>
@@ -57,7 +58,9 @@ packages.forEach((p,i)=>{
 const card=document.createElement('article');card.className='rounded-2xl border bg-white p-5 shadow-sm';
 const h=document.createElement('h2');h.className='mb-4 text-lg font-extrabold';h.textContent='Paket '+(i+1)+' — '+p.id;card.append(h);
 [['Label kecil', 'eyebrow'],['Nama paket','title'],['Deskripsi','description'],['Harga','price'],['Periode/keterangan harga','period']].forEach(([label,key])=>card.append(field(label,p[key],v=>{p[key]=v;renderPreview();})));
-card.append(field('Fasilitas (satu per baris)',p.features.join('\n'),v=>{p.features=v.split('\n').map(x=>x.trim()).filter(Boolean);renderPreview();},true));
+card.append(field('Fasilitas (satu per baris)',p.features.join('
+'),v=>{p.features=v.split('
+').map(x=>x.trim()).filter(Boolean);renderPreview();},true));
 card.append(field('Tulisan tombol',p.button,v=>{p.button=v;renderPreview();}));
 if(p.id==='premium'){const checkWrap=document.createElement('label');checkWrap.className='mt-4 flex items-center gap-2 text-sm font-semibold';const check=document.createElement('input');check.type='checkbox';check.checked=p.featured;check.addEventListener('change',()=>{p.featured=check.checked;renderPreview();});checkWrap.append(check,document.createTextNode(' Tandai sebagai paket rekomendasi'));card.append(checkWrap);}list.append(card);
 });
