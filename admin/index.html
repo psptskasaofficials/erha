@@ -60,7 +60,7 @@ packages.forEach((p,i)=>{
 const card=document.createElement('article');card.className='rounded-2xl border bg-white p-5 shadow-sm';
 const h=document.createElement('h2');h.className='mb-4 text-lg font-extrabold';h.textContent='Paket '+(i+1)+' — '+p.id;card.append(h);
 [['Label kecil', 'eyebrow'],['Nama paket','title'],['Deskripsi','description'],['Harga','price'],['Periode/keterangan harga','period']].forEach(([label,key])=>card.append(field(label,p[key],v=>{p[key]=v;renderPreview();})));
-card.append(field('Fasilitas (satu per baris)',p.features.join('\\n'),v=>{p.features=v.split('\\n').map(x=>x.trim()).filter(Boolean);renderPreview();},true));
+card.append(field('Fasilitas (satu per baris)',p.features.join('\n'),v=>{p.features=v.split('\n').map(x=>x.trim()).filter(Boolean);renderPreview();},true));
 card.append(field('Tulisan tombol',p.button,v=>{p.button=v;renderPreview();}));
 if(p.id==='premium'){const checkWrap=document.createElement('label');checkWrap.className='mt-4 flex items-center gap-2 text-sm font-semibold';const check=document.createElement('input');check.type='checkbox';check.checked=p.featured;check.addEventListener('change',()=>{p.featured=check.checked;renderPreview();});checkWrap.append(check,document.createTextNode(' Tandai sebagai paket rekomendasi'));card.append(checkWrap);}list.append(card);
 });
