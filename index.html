@@ -38,6 +38,13 @@
       <div class="hidden items-center gap-8 text-sm font-semibold text-slate-600 md:flex">
         <a class="hover:text-ocean" href="#tentang">Tentang</a><a class="hover:text-ocean" href="#program">Program</a><a class="hover:text-ocean" href="#cara-kerja">Cara Kerja</a><a class="hover:text-ocean" href="#paket">Paket</a>
       </div>
+      <details id="public-products-menu" class="relative text-sm font-semibold text-slate-700">
+        <summary class="focus-ring flex cursor-pointer list-none items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-4 py-2.5 hover:text-ocean">Produk <span aria-hidden="true">⌄</span></summary>
+        <div class="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+          <p class="px-3 py-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Produk KITAPANDU</p>
+          <div id="public-products-list" class="space-y-1"><span class="block px-3 py-2 text-xs text-slate-500">Memuat produk…</span></div>
+        </div>
+      </details>
       <a href="#daftar" class="focus-ring rounded-full bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-ocean">Konsultasi Program <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -325,5 +332,33 @@
 })();
 </script>
 
+<script>
+(async function loadPublicProducts(){
+  const list=document.getElementById('public-products-list');
+  if(!list)return;
+  try{
+    const response=await fetch('https://ylwvjdvteqsdudrhuosd.supabase.co/functions/v1/landing-public-products',{headers:{apikey:'sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe'},cache:'no-store'});
+    if(!response.ok)throw new Error('Tidak dapat memuat produk');
+    const data=await response.json();
+    const products=Array.isArray(data.products)?data.products:[];
+    list.replaceChildren();
+    if(!products.length){
+      const empty=document.createElement('span');empty.className='block px-3 py-2 text-xs text-slate-500';empty.textContent='Produk baru akan segera hadir.';list.append(empty);return;
+    }
+    products.forEach(product=>{
+      if(!product||typeof product.slug!=='string'||typeof product.name!=='string')return;
+      const link=document.createElement('a');
+      link.href='/'+encodeURIComponent(product.slug);
+      link.className='block rounded-xl px-3 py-2.5 hover:bg-[#EAF1EC] hover:text-[#145C78]';
+      const name=document.createElement('span');name.className='block font-bold';name.textContent=product.name;
+      const description=document.createElement('span');description.className='mt-0.5 block text-xs font-normal leading-5 text-slate-500';description.textContent=product.short_description||product.category||'Lihat informasi produk';
+      link.append(name,description);list.append(link);
+    });
+  }catch(_error){
+    list.replaceChildren();
+    const message=document.createElement('span');message.className='block px-3 py-2 text-xs text-slate-500';message.textContent='Daftar produk belum dapat dimuat.';list.append(message);
+  }
+})();
+</script>
 </body>
 </html>
