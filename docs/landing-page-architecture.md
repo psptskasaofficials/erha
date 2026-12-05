@@ -181,3 +181,15 @@ Earlier inventory checks found existing public-schema tables with RLS disabled. 
 - The previous browser-side GitHub PAT controls, browser PIN editor, and direct browser-to-GitHub publishing UI are not included in the redesigned public page. The secure authenticated admin editor and server-side publishing workflow remain future implementation work.
 - The three referenced gallery images were checked against the repository's `img/` directory.
 - This change is limited to `feat/pandu-tka-landing-v1`; it has not been merged to `main` or deployed to a production domain.
+
+
+## Implementation status — Supabase lead capture (staged)
+
+- Created a separate development branch `feat/kitapandu-supabase-leads` from `feat/pandu-tka-landing-v1`; the Cloudflare Pages production branch and `main` were not changed.
+- Added a new `landing-lead` Edge Function (version 1) with JWT verification disabled for anonymous browser submissions and compensating server-side controls: exact origin allowlist, request-size cap, strict field/package validation, required consent, honeypot, Cloudflare Turnstile verification, and per-NPSN hourly rate limiting.
+- The function inserts only into `public.landing_leads`; it does not access PANDU TKA operational tables or modify `panduin-api`.
+- Added `public.landing_lead_rate_limits` with RLS enabled, no anon/authenticated table access, and a service-role-only invoker RPC. Verified the anon role cannot select the table or execute the RPC; service_role can insert and execute.
+- Updated the branch copy of `index.html` so a successful database save precedes WhatsApp handoff. Added required consent, Turnstile widget placeholder, and honeypot. The publishable key is used only as a public API key; no service-role key is in browser code.
+- Added `kebijakan-privasi.html` as a draft; data-retention and deletion terms still require operator approval.
+- The Edge Function is deployed as `landing-lead` version 1, but it fails closed with HTTP 503 until `TURNSTILE_SECRET_KEY` and `RATE_LIMIT_HMAC_SECRET` are configured in Supabase Edge Function Secrets. The HTML Turnstile sitekey placeholder must also be replaced with the public sitekey.
+- Do not merge this branch or switch the Cloudflare Pages production branch until Turnstile is configured, the privacy draft is approved, and the full form/WhatsApp flow is tested.
