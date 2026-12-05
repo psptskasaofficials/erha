@@ -256,7 +256,7 @@
           'Halo Tim KITAPANDU / ERHA, saya ingin mengajukan layanan PANDU TKA.',
           '', 'Nama Sekolah: ' + school, 'NPSN: ' + npsn,
           'Nama & Jabatan: ' + pic, 'WhatsApp PIC: ' + phone,
-          'Skema Layanan: ' + selectedPackage, 'Catatan: ' + (notes || '-'),
+          'Skema Layanan: ' + (document.getElementById('f-package').selectedOptions[0]?.textContent || selectedPackage), 'Catatan: ' + (notes || '-'),
           '', 'Data awal sudah saya kirim melalui formulir KITAPANDU. Mohon informasi langkah selanjutnya. Terima kasih.'
         ].join('\n');
         const whatsappUrl = 'https://wa.me/' + WHATSAPP_DESTINATION + '?text=' + encodeURIComponent(message);
@@ -282,5 +282,48 @@
       }
     });
   </script>
+
+<script>
+(async function loadPublishedPackages(){
+  const endpoint='https://ylwvjdvteqsdudrhuosd.supabase.co/functions/v1/landing-editor-packages';
+  const legacyValues={
+    trial:'Gratis 1 Minggu (Sekolah Terdaftar)',
+    cycle:'Akses Tes Rp 100.000 / Siklus',
+    premium:'Premium Sekolah Rp 1.000.000 / Tahun (NPSN)'
+  };
+  try{
+    const response=await fetch(endpoint,{headers:{apikey:'sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe'},cache:'no-store'});
+    if(!response.ok)return;
+    const data=await response.json();
+    if(!Array.isArray(data.packages)||data.packages.length!==3)return;
+    const grid=document.querySelector('#paket .mt-14.grid');
+    const select=document.getElementById('f-package');
+    if(!grid||!select)return;
+    const byId=Object.fromEntries(data.packages.map(p=>[p.id,p]));
+    const ids=['trial','cycle','premium'];
+    ids.forEach((id,index)=>{
+      const p=byId[id], card=grid.children[index];
+      if(!p||!card)return;
+      const labels=card.querySelectorAll(':scope > p');
+      const heading=card.querySelector(':scope > h3');
+      const description=labels[1], price=labels[2], period=labels[3];
+      if(labels[0])labels[0].textContent=p.eyebrow;
+      if(heading)heading.textContent=p.title;
+      if(description)description.textContent=p.description;
+      if(price)price.textContent=p.price;
+      if(period)period.textContent=p.period;
+      const list=card.querySelector('ul');
+      if(list){list.replaceChildren(...p.features.map(feature=>{const li=document.createElement('li');li.textContent='✓ '+feature;return li;}));}
+      const button=card.querySelector('button.package-button');
+      if(button){button.textContent=p.button;button.dataset.package=legacyValues[id];}
+      const option=select.querySelector('option[value="'+legacyValues[id]+'"]');
+      if(option)option.textContent=p.title+' — '+p.price+' / '+p.period;
+      const marker=card.querySelector(':scope > span');
+      if(id==='premium'&&marker)marker.hidden=!p.featured;
+    });
+  }catch(_error){/* Keep the original server-rendered package content if loading fails. */}
+})();
+</script>
+
 </body>
 </html>
