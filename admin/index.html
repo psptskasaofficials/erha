@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#102a43">
+  <title>Editor KITAPANDU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>body{background:#f7f8f4;color:#102a43;font-family:Inter,system-ui,sans-serif}</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-5">
+  <main class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-10">
+    <div class="mb-7 flex items-center gap-3">
+      <div class="grid h-12 w-12 place-items-center rounded-2xl bg-[#102a43] text-xl font-black text-[#c9f06a]">K</div>
+      <div><p class="text-lg font-extrabold tracking-tight">KITA<span class="text-[#145c78]">PANDU</span></p><p class="text-xs font-semibold uppercase tracking-widest text-slate-500">Editor khusus administrator</p></div>
+    </div>
+    <h1 class="text-2xl font-extrabold">Masuk ke Editor</h1>
+    <p class="mt-2 text-sm leading-6 text-slate-600">Gunakan salah satu akun Google administrator yang telah didaftarkan. Halaman publik KITAPANDU tidak memerlukan login.</p>
+    <button id="google-login" class="mt-7 flex w-full items-center justify-center gap-3 rounded-xl bg-[#102a43] px-5 py-4 font-bold text-white hover:bg-[#145c78] disabled:opacity-60">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#4CAF50" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#1976D2" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>
+      Masuk dengan Google
+    </button>
+    <div id="status" class="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600" role="status" aria-live="polite">Memeriksa sesi login…</div>
+    <section id="verified" class="mt-5 hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+      <p class="font-bold text-emerald-900">Identitas administrator terverifikasi.</p>
+      <p id="verified-email" class="mt-1 text-sm text-emerald-800"></p>
+      <p class="mt-3 text-sm leading-6 text-emerald-800">Tahap login sudah aktif. Fitur pengelolaan teks, paket, dan galeri sedang disiapkan dan belum mengubah halaman publik.</p>
+      <button id="logout" class="mt-4 rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-white">Keluar</button>
+    </section>
+    <p class="mt-8 border-t border-slate-100 pt-5 text-xs leading-5 text-slate-400">Akses dibatasi di sisi server untuk dua akun administrator yang ditentukan. Jangan bagikan tautan atau sesi login kepada orang lain.</p>
+  </main>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://ylwvjdvteqsdudrhuosd.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const statusBox = document.getElementById('status');
+  const loginButton = document.getElementById('google-login');
+  const verifiedBox = document.getElementById('verified');
+  const setStatus = (message, error = false) => {
+    statusBox.textContent = message;
+    statusBox.className = 'mt-5 rounded-xl p-4 text-sm leading-6 ' + (error ? 'bg-rose-50 text-rose-800' : 'bg-slate-50 text-slate-600');
+  };
+  async function verifyAdmin() {
+    const { data: { session }, error } = await supabase.auth.getSession();
+    if (error) { setStatus('Sesi login tidak dapat diperiksa. Silakan muat ulang halaman.', true); return; }
+    if (!session) { setStatus('Silakan masuk menggunakan akun Google administrator.'); return; }
+    loginButton.classList.add('hidden');
+    setStatus('Memverifikasi izin administrator di server…');
+    const { data, error: verifyError } = await supabase.functions.invoke('landing-editor-auth');
+    if (verifyError || !data || data.authorized !== true) {
+      await supabase.auth.signOut();
+      loginButton.classList.remove('hidden');
+      setStatus((data && data.error) || 'Akun ini tidak memiliki izin editor KITAPANDU. Gunakan salah satu akun administrator yang terdaftar.', true);
+      return;
+    }
+    statusBox.classList.add('hidden');
+    verifiedBox.classList.remove('hidden');
+    document.getElementById('verified-email').textContent = data.email;
+  }
+  loginButton.addEventListener('click', async () => {
+    loginButton.disabled = true;
+    setStatus('Menghubungkan ke Google…');
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + '/admin',
+        queryParams: { prompt: 'select_account' }
+      }
+    });
+    if (error) {
+      setStatus('Login Google gagal dimulai: ' + error.message, true);
+      loginButton.disabled = false;
+    }
+  });
+  document.getElementById('logout').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    verifiedBox.classList.add('hidden');
+    loginButton.classList.remove('hidden');
+    loginButton.disabled = false;
+    setStatus('Anda sudah keluar. Silakan masuk kembali jika diperlukan.');
+  });
+  supabase.auth.onAuthStateChange((_event, session) => {
+    if (session) setTimeout(verifyAdmin, 0);
+  });
+  verifyAdmin();
+})();
+</script>
+</body>
+</html>
