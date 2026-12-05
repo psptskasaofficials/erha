@@ -139,7 +139,8 @@ $('product-form-status').textContent='Draft produk berhasil disimpan.';
 $('product-slug').disabled=false;$('product-form').classList.add('hidden');editingProductId=null;
 try{await loadProducts();}catch(err){$('products-status').textContent=err.message;}
 });
-\nasync function invoke(action, data){const {data:result,error}=await sb.functions.invoke('landing-editor-packages',{body:{action,packages:data}});if(error)throw error;if(!result||!result.ok)throw new Error(result?.error||'Permintaan belum berhasil.');return result;}
+
+async function invoke(action, data){const {data:result,error}=await sb.functions.invoke('landing-editor-packages',{body:{action,packages:data}});if(error)throw error;if(!result||!result.ok)throw new Error(result?.error||'Permintaan belum berhasil.');return result;}
 async function loadDraft(){const {data,error}=await sb.functions.invoke('landing-editor-packages?draft=1',{method:'GET'});if(error||!data?.packages)throw error||new Error('Draft paket belum dapat dimuat.');packages=data.packages;render();}
 async function verify(){
 const {data:{session},error}=await sb.auth.getSession();if(error){status('Sesi tidak dapat diperiksa. Muat ulang halaman.',true);return;}
