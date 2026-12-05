@@ -9,11 +9,11 @@
 <header class="border-b border-slate-200 bg-white"><div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"><div class="flex items-center gap-3"><div class="grid h-11 w-11 place-items-center rounded-xl bg-[#102a43] text-xl font-black text-[#c9f06a]">K</div><div><p class="font-extrabold">KITAPANDU</p><p class="text-xs text-slate-500">Editor khusus administrator</p></div></div><button id="logout" class="hidden rounded-lg border px-4 py-2 text-sm font-bold">Keluar</button></div></header>
 <main class="mx-auto max-w-7xl px-5 py-8">
 <section id="login" class="mx-auto max-w-lg rounded-3xl border bg-white p-8 shadow-sm"><h1 class="text-2xl font-extrabold">Masuk ke Editor</h1><p class="mt-2 text-sm leading-6 text-slate-600">Gunakan salah satu akun Google administrator. Halaman publik KITAPANDU tidak memerlukan login.</p><button id="google-login" class="mt-6 w-full rounded-xl bg-[#102a43] px-5 py-4 font-bold text-white">Masuk dengan Google</button></section>
-<div id="status" class="mx-auto mt-5 max-w-3xl rounded-xl bg-slate-100 p-4 text-sm text-slate-700" role="status" aria-live="polite">Memeriksa sesi login…</div>
+<div id="status" class="mx-auto mt-5 max-w-7xl rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 shadow-sm" role="status" aria-live="polite"><div class="flex items-start justify-between gap-4"><p id="status-message" class="leading-6">Memeriksa sesi login…</p><button id="status-hide" type="button" class="shrink-0 rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-bold">Sembunyikan</button></div></div><button id="status-show" type="button" class="mx-auto mt-3 hidden rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-600">Tampilkan notifikasi</button>
 <section id="editor" class="hidden">
 <nav class="mt-7 flex flex-wrap gap-2 border-b border-slate-200 pb-3" aria-label="Menu editor">
 <button id="nav-products" type="button" class="rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white">Produk</button>
-<button id="nav-packages" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700">Paket PANDU TKA</button>
+<button id="nav-packages" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700">Paket PANDU TKA</button><button id="nav-messages" type="button" class="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700">Pesan Masuk</button>
 </nav>
 <section id="products-panel" class="mt-6">
 <div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-extrabold uppercase tracking-widest text-[#145c78]">Katalog KITAPANDU</p><h2 class="mt-2 text-3xl font-extrabold">Produk</h2><p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Setiap produk memiliki halaman tersendiri dengan pengantar, keunggulan, dan galeri. Simpan sebagai draft, periksa isinya, lalu terbitkan saat siap.</p></div><button id="new-product" type="button" class="rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white">+ Tambah Produk</button></div>
@@ -56,7 +56,12 @@
 <div id="package-list" class="mt-6 grid gap-5 lg:grid-cols-3"></div>
 <section class="mt-7 rounded-2xl border bg-white p-5"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Pratinjau paket</h2><span class="text-xs text-slate-500">Pratinjau mengikuti isian di atas</span></div><div id="preview" class="mt-4 grid gap-4 md:grid-cols-3"></div></section>
 <div class="sticky bottom-3 mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-4 shadow-lg backdrop-blur"><p id="save-status" class="text-sm text-slate-500">Perubahan belum disimpan.</p><div class="flex flex-wrap gap-2"><button id="cancel-package" type="button" class="rounded-xl border border-rose-200 px-5 py-3 text-sm font-bold text-rose-700">Batalkan perubahan</button><button id="save-draft" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold">Simpan Draft</button><button id="publish" class="rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white">Publikasikan Paket</button></div></div>
-</div></section></main>
+</div><section id="messages-panel" class="hidden mt-6">
+<div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-extrabold uppercase tracking-widest text-[#145c78]">Kontak calon pengguna</p><h2 class="mt-2 text-3xl font-extrabold">Pesan Masuk</h2><p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Pesan yang dikirim melalui formulir website akan tampil di sini. Data hanya dapat dibaca oleh administrator yang sudah masuk.</p></div><button id="messages-refresh" type="button" class="rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white">Muat ulang pesan</button></div>
+<div class="mt-5 grid gap-3 sm:grid-cols-2"><div class="rounded-2xl border bg-white p-4"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Formulir website</p><p id="messages-production-count" class="mt-2 text-2xl font-extrabold">—</p></div><div class="rounded-2xl border bg-white p-4"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Formulir uji coba Preview</p><p id="messages-preview-count" class="mt-2 text-2xl font-extrabold">—</p></div></div>
+<div class="mt-5 flex flex-wrap items-center gap-3"><input id="messages-search" class="field max-w-md" placeholder="Cari nama sekolah, NPSN, atau kontak…"><select id="messages-source" class="field max-w-xs"><option value="all">Semua pesan</option><option value="production">Website aktif</option><option value="preview">Uji coba Preview</option></select></div>
+<div id="messages-status" class="mt-4 rounded-xl bg-slate-100 p-4 text-sm text-slate-700" role="status" aria-live="polite">Pesan belum dimuat.</div><div id="messages-list" class="mt-4 grid gap-3"></div>
+</section></section></main>
 <script>
 (() => {
 const URL='https://ylwvjdvteqsdudrhuosd.supabase.co', KEY='sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe';
@@ -70,7 +75,7 @@ const defaults=[
 {id:'cycle',eyebrow:'Fleksibel',title:'Akses Tes',description:'Untuk sekolah yang mengajukan tes per siklus.',price:'Rp100.000',period:'per siklus • setelah masa promo',features:['Akses pelaksanaan tes 1 siklus','Penerbitan token dan kontrol jadwal','Rekap hasil tes siklus'],button:'Ajukan tes per siklus',featured:false},
 {id:'premium',eyebrow:'Akses penuh',title:'Premium Sekolah',description:'Paket lengkap tahunan untuk sekolah berbasis NPSN.',price:'Rp1.000.000',period:'per tahun • per NPSN',features:['Akses penuh 1 tahun ajaran','Input dan kurasi soal mandiri','Latihan adaptif dan sistem Rank','Pelaporan siklus dan pendampingan'],button:'Pilih Premium Sekolah',featured:true}
 ];
-function status(msg,error=false){$('status').textContent=msg;$('status').className='mx-auto mt-5 max-w-3xl rounded-xl p-4 text-sm '+(error?'bg-rose-50 text-rose-800':'bg-slate-100 text-slate-700');}
+function status(msg,error=false){$('status-message').textContent=msg;$('status').className='mx-auto mt-5 max-w-7xl rounded-2xl border p-4 text-sm shadow-sm '+(error?'border-rose-200 bg-rose-50 text-rose-900':'border-sky-200 bg-sky-50 text-sky-950');$('status').classList.remove('hidden');$('status-show').classList.add('hidden');}
 function field(label,value,onChange,multiline=false){const wrap=document.createElement('label');wrap.className='block';const l=document.createElement('span');l.className='lbl';l.textContent=label;const el=document.createElement(multiline?'textarea':'input');el.className='field';if(multiline){el.rows=4;el.placeholder='Satu fasilitas per baris';}else el.type='text';el.value=value||'';el.addEventListener('input',()=>onChange(el.value));wrap.append(l,el);return wrap;}
 function render(){
 const list=$('package-list');list.replaceChildren();
@@ -95,11 +100,10 @@ let productGalleryItems=[];
 let productPricingItems=[];
 const productValue=id=>$(id).value.trim();
 function showEditorTab(tab){
-const productsOn=tab==='products';
-$('products-panel').classList.toggle('hidden',!productsOn);
-$('packages-panel').classList.toggle('hidden',productsOn);
-$('nav-products').className=productsOn?'rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white':'rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700';
-$('nav-packages').className=!productsOn?'rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white':'rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700';
+$('products-panel').classList.toggle('hidden',tab!=='products');
+$('packages-panel').classList.toggle('hidden',tab!=='packages');
+$('messages-panel').classList.toggle('hidden',tab!=='messages');
+[['products','nav-products'],['packages','nav-packages'],['messages','nav-messages']].forEach(([key,id])=>{const on=tab===key;$(id).className=on?'rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white':'rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700';});
 }
 function productFormReset(){
 editingProductId=null;$('product-form').reset();$('product-slug').disabled=false;$('product-category').value='Program';
