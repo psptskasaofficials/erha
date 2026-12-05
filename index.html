@@ -155,7 +155,7 @@
               </div>
             </div>
             <button type="submit" class="focus-ring w-full rounded-full bg-ink px-6 py-4 font-extrabold text-white transition hover:bg-ocean">Simpan & lanjutkan ke WhatsApp <span aria-hidden="true">↗</span></button>
-            <p id="form-feedback" class="hidden rounded-xl bg-rose-50 p-3 text-sm text-rose-700" role="alert"></p>
+            <p id="form-feedback" class="hidden rounded-xl p-3 text-sm" role="status" aria-live="polite"></p>
             <p class="text-xs leading-5 text-slate-400">Informasi pada formulir digunakan untuk menindaklanjuti permintaan terkait program PANDU TKA. Jangan masukkan data pribadi murid pada kolom catatan.</p>
           </form>
         </div>
@@ -188,7 +188,16 @@
 
     function showFeedback(message) {
       feedback.textContent = message;
-      feedback.classList.remove('hidden');
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800');
+      feedback.classList.add('bg-rose-50', 'text-rose-700');
+      feedback.setAttribute('role', 'alert');
+    }
+
+    function showSuccess(message) {
+      feedback.textContent = message;
+      feedback.classList.remove('hidden', 'bg-rose-50', 'text-rose-700');
+      feedback.classList.add('bg-emerald-50', 'text-emerald-800');
+      feedback.setAttribute('role', 'status');
     }
 
     form.addEventListener('submit', async (event) => {
@@ -251,8 +260,19 @@
           '', 'Data awal sudah saya kirim melalui formulir KITAPANDU. Mohon informasi langkah selanjutnya. Terima kasih.'
         ].join('\n');
         const whatsappUrl = 'https://wa.me/' + WHATSAPP_DESTINATION + '?text=' + encodeURIComponent(message);
-        if (popup) popup.location.href = whatsappUrl;
-        else window.location.href = whatsappUrl;
+        showSuccess('Data berhasil disimpan. Silakan lanjutkan dengan mengirim pesan melalui WhatsApp.');
+        if (popup) {
+          popup.location.href = whatsappUrl;
+        } else {
+          const link = document.createElement('a');
+          link.href = whatsappUrl;
+          link.target = '_blank';
+          link.rel = 'noopener';
+          link.textContent = 'Buka WhatsApp untuk melanjutkan';
+          link.className = 'ml-1 font-bold underline';
+          feedback.appendChild(document.createTextNode(' '));
+          feedback.appendChild(link);
+        }
       } catch (_error) {
         if (popup) popup.close();
         showFeedback('Koneksi bermasalah. Data belum dapat dikirim. Silakan coba kembali.');
