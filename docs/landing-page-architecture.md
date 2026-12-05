@@ -193,3 +193,14 @@ Earlier inventory checks found existing public-schema tables with RLS disabled. 
 - Added `kebijakan-privasi.html` as a draft; data-retention and deletion terms still require operator approval.
 - The Edge Function is deployed as `landing-lead` version 1, but it fails closed with HTTP 503 until `TURNSTILE_SECRET_KEY` and `RATE_LIMIT_HMAC_SECRET` are configured in Supabase Edge Function Secrets. The HTML Turnstile sitekey placeholder must also be replaced with the public sitekey.
 - Do not merge this branch or switch the Cloudflare Pages production branch until Turnstile is configured, the privacy draft is approved, and the full form/WhatsApp flow is tested.
+
+
+## Implementation status — KITAPANDU editor authentication (initial)
+
+- Created `admin/index.html` on `feat/kitapandu-visual-editor` with a Google sign-in screen using Supabase Auth.
+- Added `landing-editor-auth` Edge Function (JWT verification enabled). It validates the bearer session with Supabase Auth and authorizes only the two operator-approved email addresses: `e.rofiq@gmail.com` and `psptskasa.officials@gmail.com`.
+- Authorization is enforced server-side; a successful Google sign-in alone does not grant editor access.
+- The function accepts the KITAPANDU production origins and HTTPS preview origins belonging to the `kitapandu.pages.dev` Cloudflare Pages project.
+- No public `index.html`, production branch, `main`, existing lead function, `panduin-api`, operational table, or database schema was changed in this phase.
+- The editor interface currently verifies identity only. Package/text/gallery editing and server-side publishing are not yet implemented.
+- Before testing on a preview deployment, add that exact preview URL (or a narrowly scoped `https://*.kitapandu.pages.dev/admin` pattern if supported) to Supabase Authentication URL Configuration > Redirect URLs. The existing production `/admin` redirect remains separate.
