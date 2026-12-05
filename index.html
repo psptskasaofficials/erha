@@ -26,7 +26,6 @@
     .focus-ring:focus-visible{outline:3px solid #C9F06A;outline-offset:3px}
     @media(prefers-reduced-motion:no-preference){.float{animation:float 6s ease-in-out infinite}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
   </style>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="antialiased">
   <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:z-[100] focus:top-3 focus:left-3 focus:bg-white focus:px-4 focus:py-3 focus:rounded-xl">Lewati ke konten</a>
@@ -150,7 +149,6 @@
                 <input id="f-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 rounded border-slate-300 text-ocean focus:ring-ocean">
                 <span>Saya menyetujui data sekolah dan kontak ini digunakan oleh KITAPANDU/ERHA untuk menindaklanjuti permintaan PANDU TKA. <a href="kebijakan-privasi.html" target="_blank" rel="noopener" class="font-bold text-ocean underline">Baca Kebijakan Privasi</a>.</span>
               </label>
-              <div class="cf-turnstile" data-sitekey="0x4AAAAAAGgu7S5d9mL2NPP8" data-action="lead_submit" data-theme="light"></div>
               <div aria-hidden="true" class="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
                 <label for="f-website">Leave this field empty</label>
                 <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -202,7 +200,6 @@
       const phone = document.getElementById('f-phone').value.trim();
       const selectedPackage = document.getElementById('f-package').value;
       const notes = document.getElementById('f-notes').value.trim();
-      const turnstileToken = document.querySelector('[name="cf-turnstile-response"]')?.value || '';
 
       if (!/^[0-9]{8}$/.test(npsn)) {
         showFeedback('NPSN harus terdiri dari tepat 8 digit angka.');
@@ -219,11 +216,6 @@
         document.getElementById('f-consent').focus();
         return;
       }
-      if (!turnstileToken) {
-        showFeedback('Silakan selesaikan verifikasi keamanan terlebih dahulu.');
-        return;
-      }
-
       const popup = window.open('about:blank', '_blank');
       submitButton.disabled = true;
       submitButton.textContent = 'Menyimpan data...';
@@ -237,7 +229,6 @@
             interest_package: selectedPackage, notes,
             consent: true,
             website: document.getElementById('f-website').value,
-            turnstile_token: turnstileToken,
             landing_path: window.location.pathname,
             utm_source: params.get('utm_source') || null,
             utm_medium: params.get('utm_medium') || null,
@@ -250,7 +241,6 @@
           if (response.status === 429) showFeedback('Pengajuan dari NPSN ini sudah mencapai batas sementara. Silakan coba kembali satu jam lagi atau hubungi tim KITAPANDU.');
           else if (response.status === 503) showFeedback('Layanan pendaftaran sedang disiapkan. Silakan coba kembali beberapa saat lagi.');
           else showFeedback(result.error || 'Data belum berhasil disimpan. Periksa koneksi dan coba kembali.');
-          if (window.turnstile) window.turnstile.reset();
           return;
         }
         const message = [
@@ -266,7 +256,6 @@
       } catch (_error) {
         if (popup) popup.close();
         showFeedback('Koneksi bermasalah. Data belum dapat dikirim. Silakan coba kembali.');
-        if (window.turnstile) window.turnstile.reset();
       } finally {
         submitButton.disabled = false;
         submitButton.innerHTML = 'Simpan & lanjutkan ke WhatsApp <span aria-hidden="true">↗</span>';
