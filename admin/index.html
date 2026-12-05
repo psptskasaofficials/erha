@@ -246,6 +246,38 @@ $('product-slug').disabled=false;$('product-form').classList.add('hidden');editi
 try{await loadProducts();}catch(err){$('products-status').textContent=err.message;}
 });
 
+let inboxMessages=[];
+function renderMessages(){
+const q=$('messages-search').value.trim().toLowerCase(),source=$('messages-source').value;
+const rows=inboxMessages.filter(m=>(source==='all'||m.source_type===source)&&(!q||[m.school_name,m.npsn,m.contact_name,m.whatsapp,m.interest_package,m.notes].some(v=>String(v||'').toLowerCase().includes(q))));
+const list=$('messages-list');list.replaceChildren();
+if(!rows.length){const empty=document.createElement('p');empty.className='rounded-2xl border border-dashed bg-white p-6 text-sm text-slate-500';empty.textContent=inboxMessages.length?'Tidak ada pesan yang cocok dengan pencarian.':'Belum ada pesan formulir yang masuk.';list.append(empty);return;}
+rows.forEach(m=>{
+const card=document.createElement('article');card.className='rounded-2xl border bg-white p-5 shadow-sm';
+const top=document.createElement('div');top.className='flex flex-wrap items-start justify-between gap-3';
+const title=document.createElement('h3');title.className='text-lg font-extrabold';title.textContent=m.school_name||'Nama sekolah tidak tersedia';
+const badge=document.createElement('span');badge.className='rounded-full px-3 py-1 text-xs font-bold '+(m.source_type==='production'?'bg-emerald-50 text-emerald-800':'bg-amber-50 text-amber-800');badge.textContent=m.source_type==='production'?'Website aktif':'Uji coba Preview';top.append(title,badge);
+const meta=document.createElement('p');meta.className='mt-2 text-xs text-slate-500';meta.textContent='Diterima: '+new Date(m.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+const grid=document.createElement('div');grid.className='mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
+[['NPSN',m.npsn],['Nama penghubung',m.contact_name],['WhatsApp',m.whatsapp],['Paket diminati',m.interest_package],['Jenjang',m.education_level],['Peran kontak',m.contact_role],['Wilayah',m.region],['Sumber',m.source]].forEach(([label,value])=>{if(!value)return;const cell=document.createElement('div');cell.className='rounded-xl bg-slate-50 p-3';const l=document.createElement('p');l.className='text-xs font-bold text-slate-500';l.textContent=label;const v=document.createElement('p');v.className='mt-1 break-words text-sm font-semibold';v.textContent=value;cell.append(l,v);grid.append(cell);});
+card.append(top,meta,grid);
+if(m.notes){const note=document.createElement('div');note.className='mt-3 rounded-xl border border-slate-200 p-3';const label=document.createElement('p');label.className='text-xs font-bold text-slate-500';label.textContent='Catatan';const val=document.createElement('p');val.className='mt-1 whitespace-pre-wrap text-sm';val.textContent=m.notes;note.append(label,val);card.append(note);}
+const actions=document.createElement('div');actions.className='mt-4 flex flex-wrap gap-2';
+if(m.whatsapp){const wa=document.createElement('a');wa.href='https://wa.me/'+String(m.whatsapp).replace(/\D/g,'');wa.target='_blank';wa.rel='noopener';wa.className='rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white';wa.textContent='Hubungi via WhatsApp';actions.append(wa);}
+const copy=document.createElement('button');copy.type='button';copy.className='rounded-lg border px-4 py-2 text-sm font-bold';copy.textContent='Salin ringkasan';copy.addEventListener('click',async()=>{const summary=[m.school_name,'NPSN: '+(m.npsn||'-'),'Kontak: '+(m.contact_name||'-'),'WhatsApp: '+(m.whatsapp||'-'),'Paket: '+(m.interest_package||'-'),'Catatan: '+(m.notes||'-')].join('\n');try{await navigator.clipboard.writeText(summary);copy.textContent='Tersalin';}catch(_){copy.textContent='Gagal menyalin';}});actions.append(copy);card.append(actions);list.append(card);
+});
+}
+async function loadMessages(){
+$('messages-refresh').disabled=true;$('messages-status').textContent='Mengambil pesan formulir…';
+try{const {data,error}=await sb.functions.invoke('landing-editor-leads',{method:'GET'});if(error||!data?.ok)throw new Error(data?.error||error?.message||'Pesan belum dapat dimuat.');
+inboxMessages=[...(data.production||[]),...(data.preview||[])].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+$('messages-production-count').textContent=String((data.production||[]).length);$('messages-preview-count').textContent=String((data.preview||[]).length);
+$('messages-status').textContent='Berhasil memuat '+inboxMessages.length+' pesan terbaru. Maksimal 100 pesan per sumber ditampilkan.';renderMessages();
+}catch(e){$('messages-status').textContent='Pesan belum dapat dimuat: '+e.message;}finally{$('messages-refresh').disabled=false;}
+}
+$('messages-refresh').addEventListener('click',loadMessages);$('messages-search').addEventListener('input',renderMessages);$('messages-source').addEventListener('change',renderMessages);
+$('nav-messages').addEventListener('click',()=>{showEditorTab('messages');loadMessages();});$('nav-products').addEventListener('click',()=>showEditorTab('products'));$('nav-packages').addEventListener('click',()=>showEditorTab('packages'));
+$('status-hide').addEventListener('click',()=>{$('status').classList.add('hidden');$('status-show').classList.remove('hidden');});$('status-show').addEventListener('click',()=>{$('status').classList.remove('hidden');$('status-show').classList.add('hidden');});
 async function invoke(action, data){const {data:result,error}=await sb.functions.invoke('landing-editor-packages',{body:{action,packages:data}});if(error)throw error;if(!result||!result.ok)throw new Error(result?.error||'Permintaan belum berhasil.');return result;}
 async function loadDraft(){const {data,error}=await sb.functions.invoke('landing-editor-packages?draft=1',{method:'GET'});if(error||!data?.packages)throw error||new Error('Draft paket belum dapat dimuat.');packages=data.packages;savedPackages=clonePackages(packages);render();}
 async function verify(){
