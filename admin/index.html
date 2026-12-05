@@ -1,92 +1,66 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#102a43">
-  <title>Editor KITAPANDU</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>body{background:#f7f8f4;color:#102a43;font-family:Inter,system-ui,sans-serif}</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Editor KITAPANDU — Paket</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>body{background:#f7f8f4;color:#102a43;font-family:Inter,system-ui,sans-serif}.field{width:100%;border:1px solid #cbd5e1;border-radius:.7rem;padding:.65rem .8rem;background:white;color:#102a43}.field:focus{outline:2px solid #145c78;outline-offset:1px}.lbl{display:block;font-size:.78rem;font-weight:700;margin-bottom:.35rem;color:#475569}</style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-5">
-  <main class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-7 shadow-xl sm:p-10">
-    <div class="mb-7 flex items-center gap-3">
-      <div class="grid h-12 w-12 place-items-center rounded-2xl bg-[#102a43] text-xl font-black text-[#c9f06a]">K</div>
-      <div><p class="text-lg font-extrabold tracking-tight">KITA<span class="text-[#145c78]">PANDU</span></p><p class="text-xs font-semibold uppercase tracking-widest text-slate-500">Editor khusus administrator</p></div>
-    </div>
-    <h1 class="text-2xl font-extrabold">Masuk ke Editor</h1>
-    <p class="mt-2 text-sm leading-6 text-slate-600">Gunakan salah satu akun Google administrator yang telah didaftarkan. Halaman publik KITAPANDU tidak memerlukan login.</p>
-    <button id="google-login" class="mt-7 flex w-full items-center justify-center gap-3 rounded-xl bg-[#102a43] px-5 py-4 font-bold text-white hover:bg-[#145c78] disabled:opacity-60">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15Z"/><path fill="#FF3D00" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#4CAF50" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/><path fill="#1976D2" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12Z"/></svg>
-      Masuk dengan Google
-    </button>
-    <div id="status" class="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600" role="status" aria-live="polite">Memeriksa sesi login…</div>
-    <section id="verified" class="mt-5 hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-      <p class="font-bold text-emerald-900">Identitas administrator terverifikasi.</p>
-      <p id="verified-email" class="mt-1 text-sm text-emerald-800"></p>
-      <p class="mt-3 text-sm leading-6 text-emerald-800">Tahap login sudah aktif. Fitur pengelolaan teks, paket, dan galeri sedang disiapkan dan belum mengubah halaman publik.</p>
-      <button id="logout" class="mt-4 rounded-lg border border-emerald-300 px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-white">Keluar</button>
-    </section>
-    <p class="mt-8 border-t border-slate-100 pt-5 text-xs leading-5 text-slate-400">Akses dibatasi di sisi server untuk dua akun administrator yang ditentukan. Jangan bagikan tautan atau sesi login kepada orang lain.</p>
-  </main>
+<body class="min-h-screen">
+<header class="border-b border-slate-200 bg-white"><div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4"><div class="flex items-center gap-3"><div class="grid h-11 w-11 place-items-center rounded-xl bg-[#102a43] text-xl font-black text-[#c9f06a]">K</div><div><p class="font-extrabold">KITAPANDU</p><p class="text-xs text-slate-500">Editor khusus administrator</p></div></div><button id="logout" class="hidden rounded-lg border px-4 py-2 text-sm font-bold">Keluar</button></div></header>
+<main class="mx-auto max-w-7xl px-5 py-8">
+<section id="login" class="mx-auto max-w-lg rounded-3xl border bg-white p-8 shadow-sm"><h1 class="text-2xl font-extrabold">Masuk ke Editor</h1><p class="mt-2 text-sm leading-6 text-slate-600">Gunakan salah satu akun Google administrator. Halaman publik KITAPANDU tidak memerlukan login.</p><button id="google-login" class="mt-6 w-full rounded-xl bg-[#102a43] px-5 py-4 font-bold text-white">Masuk dengan Google</button></section>
+<div id="status" class="mx-auto mt-5 max-w-3xl rounded-xl bg-slate-100 p-4 text-sm text-slate-700" role="status" aria-live="polite">Memeriksa sesi login…</div>
+<section id="editor" class="hidden">
+<div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-xs font-extrabold uppercase tracking-widest text-[#145c78]">Pengelolaan konten</p><h1 class="mt-2 text-3xl font-extrabold">Paket PANDU TKA</h1><p id="admin-email" class="mt-2 text-sm text-slate-500"></p></div><a href="/" target="_blank" rel="noopener" class="text-sm font-bold text-[#145c78] underline">Lihat website ↗</a></div>
+<div class="mt-6 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-sky-900">Edit nama, harga, keterangan, fasilitas, dan tulisan tombol. <b>Simpan Draft</b> hanya menyimpan perubahan di ruang editor. <b>Publikasikan</b> akan menerapkan paket ke halaman website yang memakai konten KITAPANDU terbaru.</div>
+<div id="package-list" class="mt-6 grid gap-5 lg:grid-cols-3"></div>
+<section class="mt-7 rounded-2xl border bg-white p-5"><div class="flex flex-wrap items-center justify-between gap-3"><h2 class="text-lg font-extrabold">Pratinjau paket</h2><span class="text-xs text-slate-500">Pratinjau mengikuti isian di atas</span></div><div id="preview" class="mt-4 grid gap-4 md:grid-cols-3"></div></section>
+<div class="sticky bottom-3 mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-4 shadow-lg backdrop-blur"><p id="save-status" class="text-sm text-slate-500">Perubahan belum disimpan.</p><div class="flex flex-wrap gap-2"><button id="save-draft" class="rounded-xl border border-slate-300 px-5 py-3 text-sm font-bold">Simpan Draft</button><button id="publish" class="rounded-xl bg-[#102a43] px-5 py-3 text-sm font-bold text-white">Publikasikan Paket</button></div></div>
+</section></main>
 <script>
 (() => {
-  const SUPABASE_URL = 'https://ylwvjdvteqsdudrhuosd.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const statusBox = document.getElementById('status');
-  const loginButton = document.getElementById('google-login');
-  const verifiedBox = document.getElementById('verified');
-  const setStatus = (message, error = false) => {
-    statusBox.textContent = message;
-    statusBox.className = 'mt-5 rounded-xl p-4 text-sm leading-6 ' + (error ? 'bg-rose-50 text-rose-800' : 'bg-slate-50 text-slate-600');
-  };
-  async function verifyAdmin() {
-    const { data: { session }, error } = await supabase.auth.getSession();
-    if (error) { setStatus('Sesi login tidak dapat diperiksa. Silakan muat ulang halaman.', true); return; }
-    if (!session) { setStatus('Silakan masuk menggunakan akun Google administrator.'); return; }
-    loginButton.classList.add('hidden');
-    setStatus('Memverifikasi izin administrator di server…');
-    const { data, error: verifyError } = await supabase.functions.invoke('landing-editor-auth');
-    if (verifyError || !data || data.authorized !== true) {
-      await supabase.auth.signOut();
-      loginButton.classList.remove('hidden');
-      setStatus((data && data.error) || 'Akun ini tidak memiliki izin editor KITAPANDU. Gunakan salah satu akun administrator yang terdaftar.', true);
-      return;
-    }
-    statusBox.classList.add('hidden');
-    verifiedBox.classList.remove('hidden');
-    document.getElementById('verified-email').textContent = data.email;
-  }
-  loginButton.addEventListener('click', async () => {
-    loginButton.disabled = true;
-    setStatus('Menghubungkan ke Google…');
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin + '/admin',
-        queryParams: { prompt: 'select_account' }
-      }
-    });
-    if (error) {
-      setStatus('Login Google gagal dimulai: ' + error.message, true);
-      loginButton.disabled = false;
-    }
-  });
-  document.getElementById('logout').addEventListener('click', async () => {
-    await supabase.auth.signOut();
-    verifiedBox.classList.add('hidden');
-    loginButton.classList.remove('hidden');
-    loginButton.disabled = false;
-    setStatus('Anda sudah keluar. Silakan masuk kembali jika diperlukan.');
-  });
-  supabase.auth.onAuthStateChange((_event, session) => {
-    if (session) setTimeout(verifyAdmin, 0);
-  });
-  verifyAdmin();
+const URL='https://ylwvjdvteqsdudrhuosd.supabase.co', KEY='sb_publishable_iFO-YdkrMhAnNHJpWPq6Iw_EiJtDeHe';
+const sb=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+let packages=[];
+const defaults=[
+{id:'trial',eyebrow:'Pengenalan',title:'Uji Coba Sekolah',description:'Kenali alur dashboard dan simulasi awal.',price:'Gratis',period:'1 minggu • sekolah terdaftar',features:['Aktivasi ruang kerja sekolah','Simulasi alur Kepala Sekolah, Guru, dan Siswa','Panduan onboarding awal'],button:'Ajukan uji coba',featured:false},
+{id:'cycle',eyebrow:'Fleksibel',title:'Akses Tes',description:'Untuk sekolah yang mengajukan tes per siklus.',price:'Rp100.000',period:'per siklus • setelah masa promo',features:['Akses pelaksanaan tes 1 siklus','Penerbitan token dan kontrol jadwal','Rekap hasil tes siklus'],button:'Ajukan tes per siklus',featured:false},
+{id:'premium',eyebrow:'Akses penuh',title:'Premium Sekolah',description:'Paket lengkap tahunan untuk sekolah berbasis NPSN.',price:'Rp1.000.000',period:'per tahun • per NPSN',features:['Akses penuh 1 tahun ajaran','Input dan kurasi soal mandiri','Latihan adaptif dan sistem Rank','Pelaporan siklus dan pendampingan'],button:'Pilih Premium Sekolah',featured:true}
+];
+function status(msg,error=false){$('status').textContent=msg;$('status').className='mx-auto mt-5 max-w-3xl rounded-xl p-4 text-sm '+(error?'bg-rose-50 text-rose-800':'bg-slate-100 text-slate-700');}
+function field(label,value,onChange,multiline=false){const wrap=document.createElement('label');wrap.className='block';const l=document.createElement('span');l.className='lbl';l.textContent=label;const el=document.createElement(multiline?'textarea':'input');el.className='field';if(multiline){el.rows=4;el.placeholder='Satu fasilitas per baris';}else el.type='text';el.value=value||'';el.addEventListener('input',()=>onChange(el.value));wrap.append(l,el);return wrap;}
+function render(){
+const list=$('package-list');list.replaceChildren();
+packages.forEach((p,i)=>{
+const card=document.createElement('article');card.className='rounded-2xl border bg-white p-5 shadow-sm';
+const h=document.createElement('h2');h.className='mb-4 text-lg font-extrabold';h.textContent='Paket '+(i+1)+' — '+p.id;card.append(h);
+[['Label kecil', 'eyebrow'],['Nama paket','title'],['Deskripsi','description'],['Harga','price'],['Periode/keterangan harga','period']].forEach(([label,key])=>card.append(field(label,p[key],v=>{p[key]=v;renderPreview();})));
+card.append(field('Fasilitas (satu per baris)',p.features.join('\n'),v=>{p.features=v.split('\n').map(x=>x.trim()).filter(Boolean);renderPreview();},true));
+card.append(field('Tulisan tombol',p.button,v=>{p.button=v;renderPreview();}));
+const checkWrap=document.createElement('label');checkWrap.className='mt-4 flex items-center gap-2 text-sm font-semibold';const check=document.createElement('input');check.type='checkbox';check.checked=p.featured;check.addEventListener('change',()=>{p.featured=check.checked;renderPreview();});checkWrap.append(check,document.createTextNode(' Tandai sebagai paket rekomendasi'));card.append(checkWrap);list.append(card);
+});
+renderPreview();
+}
+function renderPreview(){
+const box=$('preview');box.replaceChildren();
+packages.forEach(p=>{const card=document.createElement('article');card.className='rounded-2xl border p-5 '+(p.featured?'border-[#c9f06a] bg-[#f4fbdc]':'border-slate-200 bg-slate-50');const eyebrow=document.createElement('p');eyebrow.className='text-xs font-bold uppercase tracking-wider text-[#145c78]';eyebrow.textContent=p.eyebrow;const title=document.createElement('h3');title.className='mt-3 text-xl font-extrabold';title.textContent=p.title;const desc=document.createElement('p');desc.className='mt-2 text-sm text-slate-600';desc.textContent=p.description;const price=document.createElement('p');price.className='mt-5 text-2xl font-extrabold';price.textContent=p.price;const period=document.createElement('p');period.className='text-xs text-slate-500';period.textContent=p.period;const ul=document.createElement('ul');ul.className='my-4 space-y-2 text-sm';p.features.forEach(f=>{const li=document.createElement('li');li.textContent='✓ '+f;ul.append(li);});const btn=document.createElement('div');btn.className='rounded-full bg-[#102a43] px-4 py-2 text-center text-sm font-bold text-white';btn.textContent=p.button;card.append(eyebrow,title,desc,price,period,ul,btn);box.append(card);});
+}
+async function invoke(action, data){const {data:result,error}=await sb.functions.invoke('landing-editor-packages',{body:{action,packages:data}});if(error)throw error;if(!result||!result.ok)throw new Error(result?.error||'Permintaan belum berhasil.');return result;}
+async function loadDraft(){const {data,error}=await sb.functions.invoke('landing-editor-packages?draft=1',{method:'GET'});if(error||!data?.packages)throw error||new Error('Draft paket belum dapat dimuat.');packages=data.packages;render();}
+async function verify(){
+const {data:{session},error}=await sb.auth.getSession();if(error){status('Sesi tidak dapat diperiksa. Muat ulang halaman.',true);return;}
+if(!session){$('login').classList.remove('hidden');$('editor').classList.add('hidden');$('logout').classList.add('hidden');status('Silakan masuk menggunakan akun Google administrator.');return;}
+status('Memverifikasi izin administrator di server…');
+const {data,error:authError}=await sb.functions.invoke('landing-editor-auth');
+if(authError||!data?.authorized){await sb.auth.signOut();$('login').classList.remove('hidden');status(data?.error||'Akun tidak memiliki izin editor.',true);return;}
+$('login').classList.add('hidden');$('editor').classList.remove('hidden');$('logout').classList.remove('hidden');$('admin-email').textContent='Administrator: '+data.email;
+try{await loadDraft();status('Identitas administrator terverifikasi. Draft paket siap diedit.');}catch(e){status('Login berhasil, tetapi data paket belum dapat dimuat: '+e.message,true);}
+}
+$('google-login').addEventListener('click',async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/admin/',queryParams:{prompt:'select_account'}}});if(error)status('Login Google gagal: '+error.message,true);});
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload();});
+$('save-draft').addEventListener('click',async()=>{try{$('save-draft').disabled=true;$('save-status').textContent='Menyimpan draft…';await invoke('save_draft',packages);$('save-status').textContent='Draft berhasil disimpan.';}catch(e){$('save-status').textContent='Gagal menyimpan: '+e.message;}finally{$('save-draft').disabled=false;}});
+$('publish').addEventListener('click',async()=>{if(!confirm('Publikasikan perubahan paket ke halaman website KITAPANDU?'))return;try{$('publish').disabled=true;$('save-status').textContent='Menerbitkan paket…';await invoke('publish',packages);$('save-status').textContent='Paket berhasil dipublikasikan ke website.';}catch(e){$('save-status').textContent='Gagal mempublikasikan: '+e.message;}finally{$('publish').disabled=false;}});
+sb.auth.onAuthStateChange(()=>setTimeout(verify,0));verify();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
