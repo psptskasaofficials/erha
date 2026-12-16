@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="id" class="scroll-smooth">
 <head>
+  <script>
+    // Supabase may fall back to its configured Site URL when /admin/ is not on the redirect allow-list.
+    // Keep the OAuth callback on the same origin and route it back to the editor before the landing app loads.
+    (() => {
+      try {
+        const pending = sessionStorage.getItem('kitapandu_admin_oauth_pending') === '1';
+        const atRoot = location.pathname === '/' || location.pathname === '/index.html';
+        const hasAuthCallback = /(?:^|[?&])code=/.test(location.search) || /(?:access_token|error|error_description)=/.test(location.hash);
+        if (pending && atRoot && hasAuthCallback) location.replace('/admin/' + location.search + location.hash);
+      } catch (_) {}
+    })();
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102a43">
